@@ -293,6 +293,30 @@
     color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 580px;
   }
 
+  /* ── NEW LED LIGHTS ── */
+  .led-layout {
+    display: grid; grid-template-columns: 1.3fr 1fr;
+    gap: 72px; align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .led-video {
+    position: relative; aspect-ratio: 16 / 9; width: 100%;
+    background: var(--midnight); border: 1px solid var(--slate);
+    border-radius: 2px; overflow: hidden; cursor: pointer; padding: 0;
+  }
+  .led-video img, .led-video iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; border: 0; display: block;
+  }
+  .led-video .led-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 84px; height: 84px; border-radius: 50%;
+    background: var(--orange); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 40px rgba(255, 92, 0, 0.55); transition: transform 0.2s, background 0.2s;
+  }
+  .led-video:hover .led-play { transform: translate(-50%, -50%) scale(1.08); background: var(--gold); }
+  .led-video .led-play svg { width: 30px; height: 30px; margin-left: 5px; fill: var(--midnight); }
+  .led-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+
   /* ── WHAT IS DISCO CARROT ── */
   .about-section { background: var(--deep); border-top: 1px solid var(--slate); border-bottom: 1px solid var(--slate); }
   .about-layout {
@@ -522,6 +546,9 @@
     .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
     .scroll-hint { display: none; }
     .hero-ctas { flex-direction: column; align-items: center; }
+    .led-layout { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+    .led-layout .section-body { margin: 0 auto; }
+    .led-actions { justify-content: center; }
     .about-section { text-align: center; }
     .about-section .btn-primary { display: inline-block; }
     body { cursor: auto; }
@@ -628,6 +655,28 @@
     </div>
   </div>
 </div>
+
+<!-- NEW LED LIGHTS -->
+<section class="led-section">
+  <div class="led-layout">
+    <button class="led-video" type="button" data-yt="-81LidffFH4" aria-label="Play the Birthday in Bozeman recap video">
+      <img src="https://res.cloudinary.com/dctaixj2i/image/upload/v1796595278/2026-10-12_11.00.35_-_thumbnail_klx7pr.jpg" alt="The Disco Carrot glowing with its new LED lights" loading="lazy">
+      <span class="led-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>
+    <div>
+      <p class="section-eyebrow hero-size">New <em>LED</em> Lights!</p>
+      <h2 class="section-title mono-label">Just Installed</h2>
+      <p class="section-body">More than 4,500 pixels of LEDs are now permanently built into the Disco Carrot. No more temporary setups: they're wired in, tested, and ready to light up every show this season.</p>
+      <p class="section-body" style="margin-top: 16px;">They made their debut at a birthday party in Bozeman. Hit play for the recap. So pretty. So shiny.</p>
+      <div class="led-actions">
+        <a href="/blog/adventures/birthday-in-bozeman-2026/" class="btn-primary">Read the Bozeman Recap</a>
+        {%- for post in collections.ourStory %}{% if post.fileSlug == "led-installation" %}
+        <a href="{{ post.url }}" class="btn-ghost">How We Built Them</a>
+        {%- endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- WHAT IS DISCO CARROT -->
 <section class="about-section">
@@ -878,6 +927,20 @@ Cal.ns["general"]("ui", {
   hideEventTypeDetails: false,
   layout: "month_view"
 });
+</script>
+<script>
+  // Load the YouTube player only when someone clicks play
+  document.querySelectorAll('.led-video[data-yt]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + btn.dataset.yt + '?autoplay=1&rel=0';
+      f.title = 'Birthday in Bozeman recap';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true;
+      btn.replaceWith(Object.assign(document.createElement('div'), { className: 'led-video' }));
+      document.querySelector('.led-layout > .led-video').appendChild(f);
+    }, { once: true });
+  });
 </script>
 </body>
 </html>
