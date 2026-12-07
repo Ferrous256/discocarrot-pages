@@ -1294,7 +1294,7 @@ function finishRun(wiped){
     row(`Hearts left ${hearts} x100`,hearts*100)+
     row(`TOTAL${G.isBest?' NEW BEST':''}`,score,'tot');
   const rb=$('resBtns');rb.innerHTML='';
-  if(EMBED)rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));
+  if(EMBED){rb.appendChild(mkBtn('start','TRY AGAIN',()=>startRun()));rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));}
   else{rb.appendChild(mkBtn('start','NEXT CALL',()=>{const i=JOBS.indexOf(J);if(ok&&i<JOBS.length-1){sel.job=JOBS[i+1].id;ls.set('recovery-job',sel.job);}startRun();}));
     rb.appendChild(mkBtn('start quiet','RETRY',()=>startRun()));rb.appendChild(mkBtn('start quiet','MENU',toMenu));}
   try{if(typeof VehicleRecovery.onFinish==='function')VehicleRecovery.onFinish(result);}catch(e){}

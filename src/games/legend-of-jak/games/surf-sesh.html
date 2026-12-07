@@ -26,7 +26,7 @@ button{touch-action:manipulation}
 .btns{display:flex;gap:6px;flex-wrap:nowrap}
 .chip{font-family:var(--font-pixel);font-size:7px;letter-spacing:.06em;background:var(--panel);color:var(--ink);border:2px solid var(--panel-edge);padding:6px 8px;cursor:pointer}
 .chip:hover{border-color:var(--cyan)}
-.chip.on{border-color:var(--gold);color:var(--gold)}
+.chip.on{border-color:var(--gold);color:var(--gold)}.tourrows{display:grid;gap:4px}.tst{font-family:var(--font-pixel);font-size:6px;color:var(--pink);letter-spacing:.08em;margin-top:3px}.chip.nt{border-color:#4a5ac8;background:#0d1238}.chip.nt.on{border-color:var(--gold)}.tnext{color:var(--cyan)}
 .chip:focus-visible,.start:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .screen{position:relative;flex:none;background:#000;max-width:100%;margin-block:auto}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
@@ -83,7 +83,7 @@ body[data-stick="right"] .controls #trickBtn{grid-column:1;justify-self:start}
       <div class="lbl">DJS</div>
       <div class="row" id="djRow"></div>
       <div class="lbl">SPOT</div>
-      <div class="row" id="spotRow"></div>
+      <div id="spotRow"></div>
       <div class="status" id="menuStatus"></div>
       <div class="row" id="stickRow"><span class="lbl">STICK</span></div>
       <div class="row"><button class="start" id="goBtn" type="button">PADDLE OUT</button></div>
@@ -723,12 +723,95 @@ function modsFor(id){return Object.assign({speed:1,turn:1,climb:1,pump:1,hearts:
 const BOARD_COLS=['#ff5c00','#5fe8ff','#ffd23f','#ff4fd8','#3ad06a','#c58cff','#ff6b6b','#ffffff'];
 
 // ---------- surf spots around Huntington Beach ----------
-const SPOTS=[
- {id:'bolsa',name:'BOLSA CHICA',tag:'GREEN',blurb:'Mellow rollers up the coast. Lots of paddlers, hardly any Grumps.',face:84,peel:92,len:2300,grumps:0.12,sups:8,carrots:1,pier:false,song:'nudisco',sky:['#3a9ae8','#c8ecff']},
- {id:'south',name:'HB PIER SOUTH',tag:'BLUE',blurb:'Peaky wedges next to the pier. Thread the pilings to shoot the pier.',face:106,peel:106,len:2800,grumps:0.2,sups:7,carrots:1,pier:true,song:'breaks',sky:['#2a86e0','#bfe6ff']},
- {id:'north',name:'HB PIER NORTH',tag:'BLACK',blurb:'Fast walls on the north side. Grumps everywhere and four rows of pilings.',face:126,peel:120,len:3200,grumps:0.28,sups:7,carrots:1.1,pier:true,piling4:true,song:'garage',sky:['#2a6fd0','#ffd2a0']},
- {id:'swell',name:'HURRICANE SWELL',tag:'DOUBLE BLACK',blurb:'A southern hurricane swell. Huge, hollow and very fast. Bring it.',face:150,peel:134,len:3600,grumps:0.3,sups:6,carrots:1.2,pier:true,piling4:true,song:'dnb',sky:['#3a3a7a','#ff9a6a']}
-];
+
+// ---------- the tour: every level here is a stop on The Legend of Jak tour ----------
+// Played from inside the main game, a level only opens once Jak has reached its stop. The main game passes the stops
+// reached so far as ?tour=marshall.snowbowl... and the stop Jak is parked at as ?at=. Played on its own, or from the
+// developer menu, there is no list and every stop is open.
+const TOUR_STATES=["MONTANA", "WYOMING", "COLORADO", "UTAH", "IDAHO", "WASHINGTON", "OREGON", "CALIFORNIA", "THE PACIFIC", "HAWAII", "LOW EARTH ORBIT", "THE MOON", "MARS", "THE ASTEROID BELT", "JUPITER", "SATURN", "URANUS", "NEPTUNE", "PLUTO", "THE RECORD CLOUD", "THE MOTHERSHIP", "NEVADA"];
+const TOUR_STOPS=[
+ ["marshall", "MARSHALL", 0, "disco", "ski", 1, "Missoula's home hill, under the night-skiing lights.", "MARSHALL SUMMIT"],
+ ["missoula", "DOWNTOWN", 0, "garage", "city", 0, "", ""],
+ ["snowbowl", "SNOWBOWL", 0, "electro", "ski", 0, "One big steep bowl above Missoula.", "TOP OF GRIZZLY"],
+ ["lookout", "LOOKOUT", 0, "dubstep", "ski", 0, "Buried in powder right on the Idaho-Montana line.", "LOOKOUT SUMMIT"],
+ ["bridger", "BRIDGER", 0, "techno", "ski", 0, "Deer Park to the Ridge, eight lifts deep.", "THE RIDGE"],
+ ["bozeman", "BOZEMAN", 0, "house", "city", 0, "", ""],
+ ["bigsky", "BIG SKY", 0, "peak", "ski", 0, "Lone Peak, Andesite and Moonlight Basin.", "ANDESITE|LONE PEAK|MOONLIGHT"],
+ ["targhee", "TARGHEE", 1, "liquid", "ski", 0, "Deep powder on the snowy west side of the Tetons.", "FRED'S MOUNTAIN"],
+ ["jackson", "JACKSON HOLE", 1, "peak", "ski", 0, "The Tram, Rendezvous Bowl and Corbet's Couloir.", "RENDEZVOUS"],
+ ["snowking", "SNOW KING", 1, "disco", "ski", 1, "Jackson's steep town hill, lit up at night.", "SNOW KING SUMMIT"],
+ ["steamboat", "STEAMBOAT", 2, "house", "ski", 1, "Champagne Powder in the trees on Mt Werner, under the lights.", "MT WERNER"],
+ ["winterpark", "WINTER PARK", 2, "electro", "ski", 0, "Mary Jane's bumps and Parsenn Bowl.", "PARSENN BOWL"],
+ ["abasin", "A-BASIN", 2, "breaks", "ski", 0, "The Legend: Pallavicini and the East Wall.", "EAST WALL"],
+ ["breck", "BRECK", 2, "trance", "ski", 0, "Peak 6 to Peak 10 and the Imperial Express.", "PEAK 6|PEAK 8|PEAK 10"],
+ ["vail", "VAIL", 2, "dnb", "ski", 0, "Miles of wide-open Back Bowls.", "BACK BOWLS"],
+ ["dunes", "SAND DUNES", 2, "dubstep", "sand", 0, "The tallest dunes in North America, under the Sangre de Cristos.", ""],
+ ["sundance", "SUNDANCE", 3, "garage", "ski", 1, "Night laps below Mt Timpanogos.", "BEARCLAW CABIN"],
+ ["snowbird", "SNOWBIRD", 3, "dnb", "ski", 0, "The Tram to Hidden Peak and Mineral Basin.", "HIDDEN PEAK"],
+ ["alta", "ALTA", 3, "breaks", "ski", 0, "Skiers only: the Baldy Chutes and High Rustler.", "MT BALDY"],
+ ["brighton", "BRIGHTON", 3, "trance", "ski", 1, "Big Cottonwood Canyon under the lights.", "MILLICENT"],
+ ["snowbasin", "SNOWBASIN", 3, "house", "ski", 0, "Mount Ogden and the John Paul downhill.", "ALLEN PEAK"],
+ ["sunvalley", "SUN VALLEY", 4, "house", "ski", 0, "Long, fast groomers off Baldy above Ketchum.", "BALD MOUNTAIN"],
+ ["bogus", "BOGUS", 4, "garage", "ski", 1, "Boise's big night-skiing hill on Shafer Butte.", "SHAFER BUTTE"],
+ ["brundage", "BRUNDAGE", 4, "liquid", "ski", 0, "Deep snow high above McCall and Payette Lake.", "BRUNDAGE SUMMIT"],
+ ["schweitzer", "SCHWEITZER", 4, "trance", "ski", 0, "Two huge bowls above Lake Pend Oreille.", "SKY HOUSE"],
+ ["missionridge", "MISSION RIDGE", 5, "electro", "ski", 0, "The sunny side of the Cascades and Bomber Bowl.", "BOMBER BOWL"],
+ ["stevens", "STEVENS", 5, "peak", "ski", 1, "Seventh Heaven on the Cascade crest, lit at night.", "SEVENTH HEAVEN"],
+ ["baker", "MT BAKER", 5, "dnb", "ski", 0, "World-record snow under Mt Shuksan.", "PAN DOME"],
+ ["crystal", "CRYSTAL", 5, "breaks", "ski", 0, "The gondola next to Mt Rainier and the Southback.", "SUMMIT HOUSE"],
+ ["timberline", "TIMBERLINE", 6, "disco", "ski", 0, "The Palmer Snowfield on the shoulder of Mt Hood.", "PALMER"],
+ ["bachelor", "BACHELOR", 6, "techno", "ski", 0, "Ski off a 9,065-foot volcano in any direction.", "BACHELOR SUMMIT"],
+ ["ashland", "ASHLAND", 6, "garage", "ski", 0, "The Bowl, high in the Siskiyous.", "THE BOWL"],
+ ["shasta", "SHASTA", 7, "trance", "ski", 1, "Night skiing under a 14,000-foot volcano.", "COYOTE BUTTE"],
+ ["palisades", "PALISADES", 7, "peak", "ski", 0, "KT-22, Siberia Bowl and Granite Chief.", "KT-22|HIGH CAMP|GRANITE CHIEF"],
+ ["kirkwood", "KIRKWOOD", 7, "breaks", "ski", 0, "The Wall, Chair 10 and deep Sierra snow.", "THIMBLE PEAK"],
+ ["mammoth", "MAMMOTH", 7, "peak", "ski", 0, "Cornice Bowl, Climax and Dave's Run.", "MAMMOTH SUMMIT"],
+ ["bigbear", "BIG BEAR", 7, "house", "ski", 0, "SoCal sunshine and big terrain parks.", "BEAR PEAK"],
+ ["vegas", "VEGAS", 21, "disco", "city", 0, "Parade night on the Las Vegas Strip.", ""],
+ ["mtrose", "MT ROSE", 21, "electro", "ski", 0, "Tahoe's highest base and the Chutes off Slide Mountain.", "SLIDE MOUNTAIN"],
+ ["dust", "THE DUST", 21, "techno", "playa", 0, "The Party in the Dust on the Black Rock playa.", ""],
+ ["huntington", "HUNTINGTON", 8, "breaks", "surf", 0, "Surf City USA, right by the pier.", ""],
+ ["huntington_night", "HB NIGHT", 8, "trance", "surf", 0, "Red tide: every breaking wave glows blue.", ""],
+ ["catalina", "CATALINA", 8, "disco", "surf", 0, "Open-ocean swell out in the Catalina Channel.", ""],
+ ["catalina_night", "CATALINA NIGHT", 8, "liquid", "surf", 0, "Glowing plankton out in the channel after dark.", ""],
+ ["pacific", "PACIFIC", 8, "liquid", "ocean", 0, "The coral reef on the floor of the Pacific.", ""],
+ ["pacific_night", "PACIFIC NIGHT", 8, "garage", "ocean", 0, "", ""],
+ ["titanic", "TITANIC", 8, "techno", "ocean", 0, "", ""],
+ ["kilauea", "KILAUEA", 9, "techno", "lava", 0, "", ""],
+ ["orbit", "ORBIT", 10, "trance", "space", 0, "", ""],
+ ["moon", "THE MOON", 11, "liquid", "moon", 0, "", ""],
+ ["mars", "MARS", 12, "electro", "mars", 0, "", ""],
+ ["asteroids", "ASTEROIDS", 13, "dnb", "space", 0, "", ""],
+ ["jupiter", "JUPITER", 14, "dubstep", "space", 0, "", ""],
+ ["saturn", "SATURN", 15, "trance", "space", 0, "", ""],
+ ["uranus", "URANUS", 16, "liquid", "moon", 0, "", ""],
+ ["neptune", "NEPTUNE", 17, "electro", "space", 0, "", ""],
+ ["pluto", "PLUTO", 18, "house", "moon", 0, "", ""],
+ ["records", "RECORDS", 19, "disco", "space", 0, "", ""],
+ ["mothership", "MOTHERSHIP", 20, "hardtechno", "mars", 0, "The Alien DJ's mothership, big as a city.", ""]
+].map((a,i)=>({id:a[0],label:a[1],state:TOUR_STATES[a[2]],song:a[3],kind:a[4],night:!!a[5],spot:a[6],peak:a[7],i}));
+const TOUR_BY=Object.fromEntries(TOUR_STOPS.map(s=>[s.id,s]));
+const TOUR=(()=>{const q=new URLSearchParams(location.search),l=q.get('tour');return {open:l==null?null:new Set(l.split('.').filter(Boolean)),at:q.get('at')||''};})();
+function tourOpen(id){return !TOUR.open||TOUR.open.has(id);}
+// how far along the tour a stop is, 0 at the first stop of its kind and 1 at the last (sets the difficulty)
+function tourTier(id,kind){const L=TOUR_STOPS.filter(s=>s.kind===kind),k=L.findIndex(s=>s.id===id);return L.length>1&&k>=0?k/(L.length-1):0;}
+// which level to show first: the first of these that is open, otherwise the furthest stop reached (or the first one, played on its own)
+function tourPick(list,prefer,isOpen){for(const id of prefer){const l=list.find(x=>x.id===id);if(l&&isOpen(l))return l.id;}const o=list.filter(isOpen);return ((TOUR.open?o[o.length-1]:o[0])||list[0]).id;}
+// the level chips, laid out state by state the way the tour runs. Locked levels stay hidden.
+function tourChips(el,list,o){el.innerHTML='';el.classList.add('tourrows');let cur=null,row=null;
+  for(const l of list){if(!o.isOpen(l))continue;const st=o.stateOf(l);if(st!==cur){cur=st;if(st){const h=document.createElement('div');h.className='tst';h.textContent=st;el.appendChild(h);}row=document.createElement('div');row.className='row';el.appendChild(row);}
+    const b=mkBtn('chip'+(l.id===o.sel?' on':'')+(o.nightOf&&o.nightOf(l)?' nt':''),o.labelOf(l),()=>o.pick(l));row.appendChild(b);}}
+// a line under the picker about what opens next on the tour
+function tourNextLine(list,isOpen,what){if(!TOUR.open)return '';const n=list.find(l=>!isOpen(l));return n?` <span class="tnext">More ${what} open as Jak tours. Next: <b>${n.stopLabel||n.name}</b>.</span>`:'';}
+// ---------- the spots: the surf stops on the tour, Huntington Beach and the Catalina Channel, by day and by night ----------
+// At night the red tide is in and every breaking wave glows electric blue.
+const SPOT_CFG={
+ huntington:      {tag:'GREEN',face:90, peel:96, len:2400,grumps:0.14,sups:8,carrots:1,  pier:true,song:'breaks',sky:['#3a9ae8','#c8ecff'],blurb:'Mellow peaks next to the pier. Thread the pilings to shoot the pier.'},
+ huntington_night:{tag:'BLUE',face:106,peel:106,len:2800,grumps:0.2, sups:7,carrots:1,  pier:true,night:true,blurb:'Peaky wedges by the pier under the moon. Thread the pilings to shoot the pier.'},
+ catalina:        {tag:'BLACK',face:126,peel:120,len:3200,grumps:0.28,sups:7,carrots:1.1,channel:true,sky:['#2a6fd0','#ffd2a0'],blurb:'Fast walls rolling in from deep water, no pier to hide behind and Grumps rowing everywhere.'},
+ catalina_night:  {tag:'DOUBLE BLACK',face:150,peel:134,len:3600,grumps:0.3,sups:6,carrots:1.2,channel:true,night:true,blurb:'Huge, hollow and very fast, in the dark. Bring it.'}};
+const SPOTS=TOUR_STOPS.filter(s=>SPOT_CFG[s.id]).map(s=>{const c=SPOT_CFG[s.id];
+  return Object.assign({pier:false,sky:['#05081c','#1c2550']},c,{id:s.id,name:s.label,stopLabel:s.label,state:s.state,song:s.song,tag:c.tag+(c.night?' NIGHT':''),blurb:s.spot+' '+c.blurb});});
 const SPOT_BY=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
 const WAVES_PER_SET=3;
 
@@ -790,7 +873,7 @@ const sfx={
 
 // ---------- DOM: menu and results ----------
 const params=new URLSearchParams(location.search),EMBED=params.get('embed')==='1';
-const sel={crew:CREW_BY[ls.get('surf-crew')]?ls.get('surf-crew'):'bk',spot:SPOT_BY[ls.get('surf-spot')]?ls.get('surf-spot'):'bolsa'};
+const sel={crew:CREW_BY[ls.get('surf-crew')]?ls.get('surf-crew'):'bk',spot:tourPick(SPOTS,[params.get('spot'),TOUR.at,ls.get('surf-spot')],s=>tourOpen(s.id))};
 function bests(){try{return JSON.parse(ls.get('surf-best')||'{}')||{};}catch(e){return{};}}
 function mkBtn(cls,text,fn){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b;}
 let STICK=ls.get('jak-stick');if(!['left','center','right'].includes(STICK))STICK='center';document.body.dataset.stick=STICK;
@@ -800,9 +883,9 @@ function renderMenu(){
   else sr.hidden=true;
   const dr=$('drvRow'),dj=$('djRow'),sp=$('spotRow');dr.innerHTML='';dj.innerHTML='';sp.innerHTML='';
   CREW.forEach(c=>(c.kind==='driver'?dr:dj).appendChild(mkBtn('chip'+(c.id===sel.crew?' on':''),c.name,()=>{sel.crew=c.id;ls.set('surf-crew',c.id);sfx.tick();renderMenu();})));
-  SPOTS.forEach(s=>sp.appendChild(mkBtn('chip'+(s.id===sel.spot?' on':''),s.name,()=>{sel.spot=s.id;ls.set('surf-spot',s.id);sfx.tick();renderMenu();})));
+  tourChips(sp,SPOTS,{isOpen:s=>tourOpen(s.id),stateOf:()=>'',labelOf:s=>s.name,nightOf:s=>s.night,sel:sel.spot,pick:s=>{sel.spot=s.id;ls.set('surf-spot',s.id);sfx.tick();renderMenu();}});
   const c=CREW_BY[sel.crew],s=SPOT_BY[sel.spot],b=bests()[s.id+':'+c.id];
-  $('menuStatus').innerHTML=`<b>${c.name}</b> ${modsFor(c.id).perk.toLowerCase()}.<br><b>${s.tag}</b> ${s.blurb}${b?` Best: <b>${b}</b>`:''}${beansLine()}`;
+  $('menuStatus').innerHTML=`<b>${c.name}</b> ${modsFor(c.id).perk.toLowerCase()}.<br><b>${s.name}</b> <b>${s.tag}</b> ${s.blurb}${b?` Best: <b>${b}</b>`:''}${beansLine()}${tourNextLine(SPOTS,q=>tourOpen(q.id),'spots')}`;
 }
 $('goBtn').addEventListener('click',()=>startSession());
 const muteBtn=$('muteBtn');muteBtn.textContent=A.muted?'SOUND: OFF':'SOUND: ON';
@@ -930,7 +1013,7 @@ function finishSession(quit){
   $('tally').innerHTML=row('Waves ridden',g.waveScores.length+' of '+WAVES_PER_SET)+row('Disco carrots',g.carrots)+row('Tricks landed',g.tricks)+row('Barrel time',g.barrel.toFixed(1)+'s')+
     row('Biggest SUP conga',g.maxCrew)+row('Grumps won over',g.grumpsWon)+(g.spot.pier?row('Shot the pier',g.piers):'')+(g.beans?row('Secret beans',`FOUND (${beansCount()} OF 4)`):'')+row('Rank',rank)+row(`SCORE${isBest?' NEW BEST':''}`,score,'tot');
   const rb=$('resBtns');rb.innerHTML='';
-  if(EMBED)rb.appendChild(mkBtn('start','BACK TO JAK',()=>{try{if(typeof SurfSesh.onExit==='function')SurfSesh.onExit(result);}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:'surf:exit',result},'*');}catch(e){}}));
+  if(EMBED){rb.appendChild(mkBtn('start','PADDLE OUT AGAIN',()=>startSession()));rb.appendChild(mkBtn('start','BACK TO JAK',()=>{try{if(typeof SurfSesh.onExit==='function')SurfSesh.onExit(result);}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:'surf:exit',result},'*');}catch(e){}}));}
   else{rb.appendChild(mkBtn('start','PADDLE OUT AGAIN',()=>startSession()));rb.appendChild(mkBtn('start quiet','CHANGE CREW',()=>{mode='menu';setUI();}));}
   try{if(typeof SurfSesh.onFinish==='function')SurfSesh.onFinish(result);}catch(e){}
   try{if(window.parent&&window.parent!==window)window.parent.postMessage(result,'*');}catch(e){}
@@ -1124,12 +1207,12 @@ function drawSurfer(x,y,crew,o={}){
 function drawBackdrop(camX,horizon,s,party){
   sky(s.sky[0],s.sky[1]);
   // sun and clouds
-  const sunY=Math.round(horizon-60);pxCircle(200,sunY,13,'#fff2b0');pxCircle(200,sunY,10,'#fffbe0');
-  for(let i=0;i<5;i++){const cx=((i*97-camX*0.05)%(W+80)+W+80)%(W+80)-40,cy=24+i*13;ctx.globalAlpha=0.7;R(cx-18,cy,36,5,'#ffffff');R(cx-10,cy-4,20,5,'#ffffff');ctx.globalAlpha=1;}
+  const sunY=Math.round(horizon-60);if(s.night){stars(T,60);pxCircle(200,sunY,11,'#f4f4ff');pxCircle(204,sunY-2,9,s.sky[0]);}else{pxCircle(200,sunY,13,'#fff2b0');pxCircle(200,sunY,10,'#fffbe0');}
+  if(!s.night)for(let i=0;i<5;i++){const cx=((i*97-camX*0.05)%(W+80)+W+80)%(W+80)-40,cy=24+i*13;ctx.globalAlpha=0.7;R(cx-18,cy,36,5,'#ffffff');R(cx-10,cy-4,20,5,'#ffffff');ctx.globalAlpha=1;}
   // far ocean, Catalina on the horizon and the pier way out with the diner at the end
   R(0,horizon,W,H-horizon,'#2a7ab8');R(0,horizon,W,1,'#bfe6ff');
   const cx0=((40-camX*0.02)%(W+200)+W+200)%(W+200)-100;for(let k=0;k<90;k++){const h=Math.round(9*Math.sin(k/90*Math.PI)+2*Math.sin(k/7));R(cx0+k,horizon-h,1,h,'#6a8ab0');}
-  const px=((150-camX*0.08)%(W+300)+W+300)%(W+300)-120;R(px-40,horizon-6,90,2,'#3a4a60');for(let k=0;k<90;k+=6)R(px-40+k,horizon-4,1,4,'#3a4a60');R(px+40,horizon-12,14,6,'#e8e4dc');R(px+40,horizon-14,14,2,'#d0242f');
+  const px=((150-camX*0.08)%(W+300)+W+300)%(W+300)-120;if(!s.channel){R(px-40,horizon-6,90,2,'#3a4a60');for(let k=0;k<90;k+=6)R(px-40+k,horizon-4,1,4,'#3a4a60');R(px+40,horizon-12,14,6,'#e8e4dc');R(px+40,horizon-14,14,2,'#d0242f');}
   // gulls
   for(let i=0;i<3;i++){const gx=((i*120+T*0.02-camX*0.1)%(W+40)+W+40)%(W+40)-20,gy=50+i*18+Math.sin(T/500+i)*3,f=Math.floor(T/250+i)%2;R(gx-3,gy+(f?0:1),3,1,'#ffffff');R(gx+1,gy+(f?0:1),3,1,'#ffffff');R(gx,gy+1,1,1,'#ffffff');}
   // swell lines in the far water
@@ -1257,11 +1340,15 @@ function drawHUD(){
 }
 function drawTrickBtn(){const g=G,ready=!!g&&g.phase==='ride'&&((g.air&&!g.trick)||(!g.air&&g.h>0.62));
   if(trickBtn.classList.contains('ready')!==ready)trickBtn.classList.toggle('ready',ready);}
+// night spots: darken the scene and light the breaking wave up blue
+function nightTide(camX){R(0,0,W,H,'rgba(4,8,36,0.5)');ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let x=0;x<W;x+=6)glowAt(x,waveTopAt(x,camX),x%12?'#3ad8ff':'#5fe8ff',7,0.22);ctx.restore();}
 function drawGame(){
   const g=G,s=g.spot,camX=Math.round(g.camX),tr=TR(),horizon=Math.max(40,tr-s.face-44);
   ctx.save();if(g.shake>0&&!reduceMotion)ctx.translate(Math.round((Math.random()-0.5)*4),Math.round((Math.random()-0.5)*4));
   drawBackdrop(camX,horizon,s,g.party>0);
   drawWave(camX);
+  if(s.night)nightTide(camX);
   drawPier(camX,true);
   drawObjs(camX);
   drawFollowers(camX);
@@ -1281,21 +1368,22 @@ function drawGame(){
 }
 function drawMenu(){
   const s=SPOT_BY[sel.spot],c=CREW_BY[sel.crew],horizon=Math.round(H*0.36);
-  sky(s.sky[0],s.sky[1]);pxCircle(200,horizon-50,13,'#fff2b0');pxCircle(200,horizon-50,10,'#fffbe0');
+  sky(s.sky[0],s.sky[1]);if(s.night){stars(T,60);pxCircle(200,horizon-50,11,'#f4f4ff');pxCircle(204,horizon-52,9,s.sky[0]);}else{pxCircle(200,horizon-50,13,'#fff2b0');pxCircle(200,horizon-50,10,'#fffbe0');}
   R(0,horizon,W,H-horizon,'#2a7ab8');R(0,horizon,W,1,'#bfe6ff');
   for(let k=0;k<90;k++){const h=Math.round(9*Math.sin(k/90*Math.PI));R(20+k,horizon-h,1,h,'#6a8ab0');}
   // the pier running out to sea with the diner at the end
-  const py=horizon+60;R(0,py,W*0.8,6,'#7a5a3a');R(0,py,W*0.8,2,'#9a7a54');for(let x=4;x<W*0.8;x+=14)R(x,py+6,3,40,'#3a3a48');
-  R(W*0.8-30,py-20,34,20,'#e8e4dc');for(let r=0;r<6;r++)R(W*0.8-32+r,py-26+r,38-r*2,1,'#d0242f');txt('DINER',W*0.8-13,py-14,'#d0242f',8,'center',null);
+  const py=horizon+60;if(!s.channel){R(0,py,W*0.8,6,'#7a5a3a');R(0,py,W*0.8,2,'#9a7a54');for(let x=4;x<W*0.8;x+=14)R(x,py+6,3,40,'#3a3a48');
+  R(W*0.8-30,py-20,34,20,'#e8e4dc');for(let r=0;r<6;r++)R(W*0.8-32+r,py-26+r,38-r*2,1,'#d0242f');txt('DINER',W*0.8-13,py-14,'#d0242f',8,'center',null);}
   // rolling waves and the chosen surfer riding one
   for(let i=0;i<5;i++){const y=horizon+20+i*26;ctx.globalAlpha=0.5;for(let x=((i*41+T*0.02*(i+1))%40)-40;x<W;x+=40)R(x,y,22,2,'#bff4ff');ctx.globalAlpha=1;}
   const wy=Math.round(H*0.62),wx=((T*0.04)%(W+80))-40;
   ctx.fillStyle='#3cb4d0';ctx.beginPath();ctx.moveTo(-2,wy+30);for(let x=-2;x<=W+2;x+=4)ctx.lineTo(x,wy-14*Math.exp(-Math.pow((x-wx)/50,2))+Math.sin(x*0.08+T/300)*2);ctx.lineTo(W+2,wy+30);ctx.closePath();ctx.fill();
   R(0,wy+20,W,H-wy-20,'#1d78b0');
+  if(s.night){R(0,0,W,H,'rgba(4,8,36,0.45)');ctx.save();ctx.globalCompositeOperation='lighter';for(let x=-2;x<=W+2;x+=6)glowAt(x,wy-14*Math.exp(-Math.pow((x-wx)/50,2))+Math.sin(x*0.08+T/300)*2,'#3ad8ff',6,0.25);ctx.restore();}
   drawSurfer(wx+10,wy-12,c.id,{board:BOARD_COLS[CREW.findIndex(q=>q.id===c.id)%BOARD_COLS.length],ang:-0.2});
   // sand in the corner with a palm
   ctx.fillStyle='#f2d9a0';ctx.beginPath();ctx.moveTo(W,H*0.45);ctx.quadraticCurveTo(W*0.75,H*0.55,W*0.6,H);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
-  txt('SURF SESH',88,20,PAL.O,16,'center');txt('HUNTINGTON BEACH',88,46,'#ffffff',8,'center');txt('A LEGEND OF JAK MINI GAME',W/2,90,'#140b22',8,'center','#ffffff');
+  txt('SURF SESH',88,20,PAL.O,16,'center');txt(s.name,88,46,'#ffffff',8,'center');txt('A LEGEND OF JAK MINI GAME',W/2,90,'#140b22',8,'center','#ffffff');
   R(178,6,76,76,PAL.K);R(179,7,74,74,PAL.Y);drawPortraitHi(180,8,c);
 }
 

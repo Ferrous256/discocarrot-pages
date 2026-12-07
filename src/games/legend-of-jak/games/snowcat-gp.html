@@ -26,7 +26,7 @@ button,.chip,.start{touch-action:manipulation}
 .chip{font-family:var(--font-pixel);font-size:8px;letter-spacing:.06em;background:var(--panel);color:var(--ink);border:2px solid var(--panel-edge);padding:9px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
 .chip:hover{border-color:var(--cyan)}
 .chip:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-.chip.on{border-color:var(--gold);color:var(--gold)}
+.chip.on{border-color:var(--gold);color:var(--gold)}.tourrows{display:grid;gap:4px}.tst{font-family:var(--font-pixel);font-size:6px;color:var(--pink);letter-spacing:.08em;margin-top:3px}.chip.nt{border-color:#4a5ac8;background:#0d1238}.chip.nt.on{border-color:var(--gold)}.tnext{color:var(--cyan)}
 .chip:focus-visible,.start:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .screen{position:relative;width:min(100%, calc((100dvh - 240px) * 1.1428));min-width:min(100%,280px);aspect-ratio:256/224;max-width:100%;margin:0 auto;background:#000;border:4px solid var(--panel-edge);box-shadow:0 0 0 4px #000,0 0 40px rgba(255,92,0,.25);box-sizing:border-box}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
@@ -45,10 +45,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 @keyframes pulse{50%{background:var(--pink)}}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;min-height:120px;touch-action:none}
 .controls .pad{grid-column:2;grid-row:1}
-.controls #trickBtn{grid-column:3;grid-row:1;justify-self:end}
+.controls #btnCol{grid-column:3;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:center;gap:8px}
+.btnrow{display:flex;gap:8px}
 body[data-stick="left"] .controls .pad{grid-column:1;justify-self:start}
 body[data-stick="right"] .controls .pad{grid-column:3;justify-self:end}
-body[data-stick="right"] .controls #trickBtn{grid-column:1;justify-self:start}
+body[data-stick="right"] .controls #btnCol{grid-column:1;justify-self:start}
 /* a run fills the whole screen: the slope runs edge to edge, the stick and TRICK float over the snow */
 body[data-mode="play"] #app{position:fixed;inset:0;max-width:none;margin:0;min-height:0;gap:0;padding:env(safe-area-inset-top,0px) 0 0;display:flex;flex-direction:column;align-items:center}
 body[data-mode="play"] .topbar{align-self:stretch;flex:none;justify-content:flex-end;padding:4px max(8px, env(safe-area-inset-right, 0px)) 4px max(8px, env(safe-area-inset-left, 0px))}
@@ -79,7 +80,18 @@ body[data-mode="play"].land:not([data-stick="right"]) .controls .pad{grid-column
 footer{font-family:var(--font-pixel);font-size:7px;color:var(--dim);text-align:center;letter-spacing:.1em;line-height:1.8}
 body[data-mode="play"] footer{display:none}
 @media (prefers-reduced-motion: reduce){.start,#trickBtn.air{animation:none}}
-#trickBtn.hit{transform:translateY(3px) scale(.94)}
+#trickBtn.hit,#wpnBtn.hit,#jumpBtn.hit{transform:translateY(3px) scale(.94)}
+#trickBtn{background:#e0262f}
+#wpnBtn,#jumpBtn{width:62px;height:44px;border-radius:12px;padding:0;font-size:8px;animation:none;background:#7a3cff;letter-spacing:.04em}
+#jumpBtn{background:#2f9f5f}
+body[data-mode="play"] #wpnBtn,body[data-mode="play"] #jumpBtn{opacity:.92}
+.upg{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;font-size:clamp(17px,4.2vw,21px)}
+.upg .k{color:var(--ink);line-height:1}
+.upg .k small{display:block;color:var(--dim);font-size:.8em}
+.pip{display:inline-block;width:9px;height:9px;margin-right:2px;background:#2a1a48;border:1px solid #000}
+.pip.on{background:var(--gold)}
+.swatch{width:30px;height:30px;padding:0;border:3px solid #000;cursor:pointer}
+.swatch.on{outline:3px solid #fff;outline-offset:1px}
 </style>
 <div id="app">
   <div class="topbar">
@@ -102,17 +114,21 @@ body[data-mode="play"] footer{display:none}
 
   <div class="under">
     <div class="panel" id="menu">
-      <div class="lbl">DRIVER (IN JAK)</div>
+      <div class="lbl">SNOWCAT</div>
+      <div class="row" id="catRow"></div>
+      <div class="lbl">PAINT</div>
+      <div class="row" id="paintRow"></div>
+      <div class="lbl">DRIVER</div>
       <div class="row" id="crewRow"></div>
       <div class="lbl">TRACK</div>
-      <div class="row" id="runRow"></div>
+      <div id="runRow"></div>
       <div class="status" id="menuStatus"></div>
       <div class="row" id="stickRow"><span class="lbl">STICK</span></div>
-      <div class="row"><button class="start" id="goBtn" type="button">RACE</button></div>
+      <div class="row"><button class="start" id="goBtn" type="button">RACE</button><button class="start quiet" id="garBtn" type="button">GARAGE</button></div>
     </div>
 
     <div class="controls" id="controls" hidden>
-      <button class="start" id="trickBtn" type="button">ITEM</button>
+      <div id="btnCol"><button class="start" id="trickBtn" type="button">FIRE</button><div class="btnrow"><button class="start" id="wpnBtn" type="button">WEAPON</button><button class="start" id="jumpBtn" type="button">JUMP</button></div></div>
       <div class="pad" id="pad"><div class="knob" id="knob"></div></div>
     </div>
     <div class="hint" id="hint" hidden></div>
@@ -120,6 +136,14 @@ body[data-mode="play"] footer{display:none}
     <div class="panel" id="results" hidden>
       <div class="tally" id="tally"></div>
       <div class="row" id="resBtns"></div>
+    </div>
+    <div class="panel" id="garage" hidden>
+      <div class="status" id="garMoney"></div>
+      <div class="lbl">SNOWCAT UPGRADES (CASH, FROM WRECKS)</div>
+      <div class="upg" id="upgCar"></div>
+      <div class="lbl">WEAPON UPGRADES (CREDITS, FROM PLACING)</div>
+      <div class="upg" id="upgWpn"></div>
+      <div class="row" id="garBtns"></div>
     </div>
   </div>
   <footer>THIOKOL ENTERTAINMENT &middot; MISSOULA, MONTANA &middot; MINI GAME SANDBOX</footer>
@@ -651,6 +675,9 @@ const AudioK=(()=>{
     count(hi){tone(hi?1320:660,now(),0.12,'square',0.2);},
     tick(){tone(880+Math.random()*120,now(),0.03,'square',0.05);},
     honk(){const t=now();tone(392,t,0.12,'square',0.22);tone(392,t+0.17,0.22,'square',0.22);},
+    disc(){const t=now();tone(880,t,0.08,'square',0.18,1760);tone(1320,t+0.04,0.06,'square',0.12,660);},
+    rocket(){const t=now();noise(t,0.35,0.3,1500);tone(200,t,0.3,'sawtooth',0.18,900);},
+    mortar(){const t=now();tone(140,t,0.12,'square',0.3,60);noise(t,0.15,0.4,500);},
     fart(){const t=now();for(let k=0;k<7;k++)tone(95-k*6+Math.random()*12,t+k*0.04,0.06,'sawtooth',0.32,55);tone(70,t,0.34,'square',0.16,38);noise(t,0.3,0.12,120);}
   };
   function setSong(n){wanted=n||null;if(eng)eng.setSong(wanted,ac.currentTime);}
@@ -692,6 +719,62 @@ const RACERS={
 const ITEMS={
  carrot:{name:'CARROT BOOST',col:'#ff5c00'},snowball:{name:'SNOWBALL',col:'#eef3ff'},ice:{name:'ICE PATCH',col:'#9ad8ff'},
  laser:{name:'JAK LASER',col:'#ff3b5c'},beans:{name:'BEANS',col:'#9ad03a'},disco:{name:'DISCO BALL',col:'#ffd23f'}};
+
+// ---------- Battle Snowcats: pick a snowcat and its paint, weapons bolted on, a garage for upgrades ----------
+// (after Battle Cars on the Super NES: three stock cars on a turntable, discs, homing missiles and a mortar always mounted,
+// armor and a shield light, turbo that cuts out when you take too many hits, cash for wrecks and credits for racing well)
+const CATS={
+ jak:{name:'JAK',sub:'THE DISCO CARROT RIG',spd:3,trb:3,arm:3,grp:3},
+ spryte:{name:'SPRYTE',sub:'THIOKOL SPRYTE: LIGHT AND QUICK',spd:4,trb:4,arm:2,grp:2},
+ groomer:{name:'GROOMER',sub:'HEAVY ARMOR, BLADE UP FRONT',spd:2,trb:2,arm:5,grp:4}};
+const CAT_IDS=Object.keys(CATS);
+const PAINTS=[['#ff5c00','#c84400'],['#e0262f','#a01a20'],['#2563c9','#1a4890'],['#3ad06a','#239048'],['#ff4fd8','#c03aa8'],['#ffd23f','#c8a020'],['#7a3cff','#5a28c8'],['#2bb3aa','#1d8a84']];
+const WEAP=[{id:'disc',name:'DISCO DISC',short:'DISC',col:'#ffd23f',rech:1.4},{id:'rocket',name:'CARROT ROCKET',short:'ROCKET',col:'#ff5c00',rech:4.5},{id:'mortar',name:'SNOW MORTAR',short:'MORTAR',col:'#9ad8ff',rech:6.5}];
+const UPG=[{id:'engine',name:'ENGINE',desc:'top speed',cur:'cash'},{id:'turbo',name:'TURBO',desc:'speed while turbo is on',cur:'cash'},{id:'armor',name:'ARMOR',desc:'one more hit before you wreck',cur:'cash'},
+ {id:'jump',name:'JUMP',desc:'higher, recharges faster',cur:'cash'},{id:'tires',name:'TRACKS',desc:'grip in the bends and on ice',cur:'cash'},
+ {id:'disc',name:'DISCO DISC',desc:'faster, reloads quicker',cur:'cr'},{id:'rocket',name:'CARROT ROCKET',desc:'tighter homing, quicker reload',cur:'cr'},{id:'mortar',name:'SNOW MORTAR',desc:'longer throw, quicker reload',cur:'cr'}];
+const UP_MAX=5;
+function upCost(u,l){return (u.cur==='cash'?[200,400,700,1100,1600]:[300,600,1000,1500,2100])[l];}
+let GAR=(()=>{try{const g=JSON.parse(ls.get('kart-garage')||'null');if(g&&g.lv)return g;}catch(e){}return{cash:300,cr:300,lv:{}};})();
+function saveGar(){ls.set('kart-garage',JSON.stringify(GAR));}
+function lv(id){return GAR.lv[id]||0;}
+const BOSS_TAUNT={yeti:"THIS IS MY MOUNTAIN. YOUR LITTLE RIG WON'T MAKE THE SUMMIT.",scorp:'I STING. YOU SPIN. SEE YOU IN MY MIRRORS.',
+  alien:'ZORP REMEMBERS THE MOON. ZORP WANTS REVENGE.',jester:'TWO FACES, ONE FINISH LINE, AND IT IS MINE.'};
+function bossOf(t){return t.kind==='moon'?'alien':t.kind==='sand'?'scorp':['yeti','scorp','alien','jester'][strHash(t.id)%4];}
+// the snowcats as little 3D models for the turntable: boxes of [x0,y0,z0, x1,y1,z1, color], front is +z
+function catParts(id,p){const T2=[[-14,0,-18,-9,6,18,'#2a2a34'],[9,0,-18,14,6,18,'#2a2a34'],[-14.3,1,-15,-8.7,2,15,'#5a5a6a'],[8.7,1,-15,14.3,2,15,'#5a5a6a']];
+  const c=p?p[0]:'#ff5c00',c2=p?p[1]:'#c84400';
+  if(id==='jak')return [...T2,[-9,4,-16,9,18,12,'#f6f6f8'],[-9.3,9,-16.3,9.3,11,12.3,c],[-9.3,12,-12,9.3,16,4,'#3a3a48'],[-5,8,12,5,19,20,'#f6f6f8'],[-1,12,20,1,14,21,'#ff8fc8'],
+    [-4,19,13,-2,30,15,'#f6f6f8'],[2,19,13,4,30,15,'#f6f6f8'],[-7,18,10,-6,31,11,'#8a5a2a'],[6,18,10,7,31,11,'#8a5a2a'],[-10,26,10,-6,27,11,'#8a5a2a'],[6,26,10,10,27,11,'#8a5a2a'],[-8,18,-14,8,19,10,c2]];
+  if(id==='spryte')return [...T2,[-8,4,-15,8,11,15,c],[-7,11,-9,7,20,6,c2],[-7.3,14,-8,7.3,19,5.3,'#9fd8ff'],[-6,7,15,-3,9,16,'#fff6c8'],[3,7,15,6,9,16,'#fff6c8'],[-7,20,-6,-6,24,-5,'#c8ccd8'],[6,20,-6,7,24,-5,'#c8ccd8'],[-7,23,-6,7,24,-5,'#c8ccd8']];
+  if(id==='groomer')return [[-16,0,-20,-9,7,18,'#2a2a34'],[9,0,-20,16,7,18,'#2a2a34'],[-10,5,-16,10,14,12,c],[-8,14,-6,8,25,8,c2],[-8.3,18,-5,8.3,24,8.3,'#9fd8ff'],
+    [-19,1,18,19,10,21,'#c8ccd8'],[-15,2,-25,15,8,-18,'#5a5a68'],[-1,25,0,1,27,2,'#ffb020'],[-6,9,12,-3,11,13,'#fff6c8'],[3,9,12,6,11,13,'#fff6c8']];
+  if(id==='yeti')return [...T2,[-9,4,-16,9,15,12,'#9ad8ff'],[-7,15,-10,7,23,6,'#f4f8ff'],[-8,22,-4,-6,30,-2,'#ffffff'],[6,22,-4,8,30,-2,'#ffffff'],[-5,18,6,-2,20,6.5,'#5aa8e0'],[2,18,6,5,20,6.5,'#5aa8e0'],[-10,4,12,10,9,16,'#c8e8ff']];
+  if(id==='scorp')return [...T2,[-9,4,-16,9,13,12,'#e8b84a'],[-6,13,-8,6,19,6,'#b88a2a'],[-1.5,13,-17,1.5,18,-12,'#c89a4a'],[-1.5,17,-15,1.5,26,-12,'#c89a4a'],[-1.5,25,-13,1.5,29,-4,'#c89a4a'],[-2,22,-4,2,27,0,'#ff3b5c'],
+    [-13,3,14,-7,8,24,'#c89a4a'],[7,3,14,13,8,24,'#c89a4a'],[-14,3,22,-11,8,27,'#e8b84a'],[11,3,22,14,8,27,'#e8b84a']];
+  if(id==='alien')return [...T2,[-10,4,-15,10,10,15,'#2ac85a'],[-12,6,-10,12,8,10,'#5aff8a'],[-6,10,-6,6,16,6,'#9fffb0'],[-4,16,-4,4,19,4,'#c8ffd8'],[-4,16,0,-3,26,1,'#2a6a3a'],[3,16,0,4,26,1,'#2a6a3a'],[-5,26,-1,-2,29,2,'#ff4fd8'],[2,26,-1,5,29,2,'#ff4fd8']];
+  return [...T2,[-9,4,-16,0,15,12,'#7a3cff'],[0,4,-16,9,15,12,'#ffd23f'],[-6,15,-8,0,22,6,'#ffd23f'],[0,15,-8,6,22,6,'#7a3cff'],[-9,15,-16,-7,19,-14,'#ff4fd8'],[7,15,-16,9,19,-14,'#ff4fd8'],[-9,15,10,-7,19,12,'#ff4fd8'],[7,15,10,9,19,12,'#ff4fd8'],[-1,22,-2,1,30,0,'#ff4fd8']];}
+const SHADE={};
+function shadeHex(c,f){const k=c+f.toFixed(2);if(SHADE[k])return SHADE[k];const n=parseInt(c.slice(1),16),r=Math.min(255,((n>>16)&255)*f)|0,g=Math.min(255,((n>>8)&255)*f)|0,b=Math.min(255,(n&255)*f)|0;return SHADE[k]=`rgb(${r},${g},${b})`;}
+function drawModel(parts,cx,cy,ang,s){const ca=Math.cos(ang),sa=Math.sin(ang),E=0.45,ce=Math.cos(E),se=Math.sin(E),faces=[];
+  const Pj=(x,y,z)=>{const X=x*ca-z*sa,Z=x*sa+z*ca;return [cx+X*s,cy-(y*ce-Z*se)*s,Z*ce+y*se];};
+  const F=[[0,1,2,3,[0,0,-1]],[5,4,7,6,[0,0,1]],[4,0,3,7,[-1,0,0]],[1,5,6,2,[1,0,0]],[3,2,6,7,[0,1,0]],[4,5,1,0,[0,-1,0]]];
+  for(const b of parts){const [x0,y0,z0,x1,y1,z1,col]=b,V=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(v=>Pj(v[0],v[1],v[2]));
+    for(const f of F){const n=f[4],nx=n[0]*ca-n[2]*sa,nz=n[0]*sa+n[2]*ca,ny=n[1];if(ny*se+nz*ce<=0.02)continue;
+      const d=(V[f[0]][2]+V[f[1]][2]+V[f[2]][2]+V[f[3]][2])/4,lit=0.6+0.4*Math.max(0,-0.45*nx+0.8*ny+0.4*nz);
+      faces.push({d,p:[V[f[0]],V[f[1]],V[f[2]],V[f[3]]],col:shadeHex(col,lit)});}}
+  faces.sort((a,b)=>a.d-b.d);ctx.lineWidth=1;
+  for(const f of faces){ctx.fillStyle=f.col;ctx.beginPath();f.p.forEach((q,i)=>i?ctx.lineTo(Math.round(q[0]),Math.round(q[1])):ctx.moveTo(Math.round(q[0]),Math.round(q[1])));ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(20,11,34,0.6)';ctx.stroke();}}
+// the turntable the snowcats spin on, with chaser lights around the rim
+function drawTurntable(cx,cy,parts,ang,s){const K=PAL.K,rx=Math.round(30*s),ry=Math.round(10*s);
+  ctx.fillStyle=K;ctx.beginPath();ctx.ellipse(cx,cy+4,rx+2,ry+5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2a2a3a';ctx.beginPath();ctx.ellipse(cx,cy+4,rx,ry+3,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4a4a62';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2+ang;R(cx+Math.cos(a)*(rx-3)-1,cy+Math.sin(a)*(ry-2)-1,2,2,(k+Math.floor(T/120))%4===0?'#ffd23f':'#6a6a88');}
+  drawModel(parts,cx,cy-2,ang,s);}
+function weapIcon(id,x,y){const K=PAL.K;
+  if(id==='disc'){R(x,y+1,12,7,K);R(x+1,y+2,10,5,'#2a2a34');R(x+4,y+3,4,3,Math.floor(T/120)%2?'#ffd23f':'#ff4fd8');}
+  else if(id==='rocket'){R(x+1,y+3,8,3,PAL.O);R(x+9,y+3,2,3,'#3ad06a');R(x,y+2,2,5,'#ffd23f');}
+  else{R(x+3,y+1,7,7,K);R(x+4,y+2,5,5,'#eef3ff');R(x+5,y+3,2,1,'#ffffff');}}
 // ---------- courses: start at the lodge, race up to the summit (or over a few of them) and back down to the base ----------
 // Each leg is n road segments. c: curve (+ bends right), h: climb in hill units (minus is downhill),
 // f: forest with the trees meeting overhead, box: a row of ? boxes, car: a line of carrots, pad: boost pads,
@@ -702,7 +785,7 @@ const COLS={
  snow:{g1:'#eef3ff',g2:'#e2eaf9',gf1:'#b4c2e0',gf2:'#a9b8d8',gs:'#dae4f7',r1:'#cfdbf2',r2:'#c2d0ec',rf1:'#98aad0',rf2:'#8fa1c8',rs:'#d4dff4',e1:'#e0262f',e2:'#ffffff',ln:'#a9b9da',lnf:'#7f90b8'},
  sand:{g1:'#e8c070',g2:'#dcb364',gf1:'#e8c070',gf2:'#dcb364',gs:'#e8c070',r1:'#c89a5a',r2:'#bc8e50',rf1:'#c89a5a',rf2:'#bc8e50',rs:'#c89a5a',e1:'#ffd23f',e2:'#7a3cff',ln:'#b1834a',lnf:'#b1834a'},
  moon:{g1:'#6c6c7a',g2:'#626270',gf1:'#6c6c7a',gf2:'#626270',gs:'#6c6c7a',r1:'#4a4a58',r2:'#43434f',rf1:'#4a4a58',rf2:'#43434f',rs:'#4a4a58',e1:'#5aff8a',e2:'#ff4fd8',ln:'#5c5c6c',lnf:'#5c5c6c'}};
-const TRACKS=[
+const TRACK_TEMPLATES=[
  {id:'snow',name:'SUMMIT RUN',tag:'1 SUMMIT',kind:'snow',song:'peak',baseFt:4980,vert:2600,sc:1.25,
   blurb:'Climb from the lodge through the old-growth timber to the summit, then drop back down a different line through the trees to the base.',
   sky:['#2a6fd0','#bfe2ff'],mtn:['#5a6a98','#eef3ff'],
@@ -728,10 +811,99 @@ const TRACKS=[
   legs:[{n:44,base:1},{n:100,c:2,h:16,box:1},{n:90,c:-3,h:14,w:1,car:1},{n:24,summit:'CRATER RIM'},{n:80,c:3,h:-12,w:1},{n:80,c:-2,h:-8,box:1},{n:110,c:3,h:22,pad:1},
    {n:90,c:-3,h:14,car:1},{n:24,summit:'MONS ZORP',box:1},{n:110,c:4,h:-24,w:1},{n:100,c:-3,h:-14,w:1,box:1},{n:80,c:2,h:-8,car:1},{n:40,fin:1}]}
 ];
+
+// ---------- the tour: every level here is a stop on The Legend of Jak tour ----------
+// Played from inside the main game, a level only opens once Jak has reached its stop. The main game passes the stops
+// reached so far as ?tour=marshall.snowbowl... and the stop Jak is parked at as ?at=. Played on its own, or from the
+// developer menu, there is no list and every stop is open.
+const TOUR_STATES=["MONTANA", "WYOMING", "COLORADO", "UTAH", "IDAHO", "WASHINGTON", "OREGON", "CALIFORNIA", "THE PACIFIC", "HAWAII", "LOW EARTH ORBIT", "THE MOON", "MARS", "THE ASTEROID BELT", "JUPITER", "SATURN", "URANUS", "NEPTUNE", "PLUTO", "THE RECORD CLOUD", "THE MOTHERSHIP", "NEVADA"];
+const TOUR_STOPS=[
+ ["marshall", "MARSHALL", 0, "disco", "ski", 1, "Missoula's home hill, under the night-skiing lights.", "MARSHALL SUMMIT"],
+ ["missoula", "DOWNTOWN", 0, "garage", "city", 0, "", ""],
+ ["snowbowl", "SNOWBOWL", 0, "electro", "ski", 0, "One big steep bowl above Missoula.", "TOP OF GRIZZLY"],
+ ["lookout", "LOOKOUT", 0, "dubstep", "ski", 0, "Buried in powder right on the Idaho-Montana line.", "LOOKOUT SUMMIT"],
+ ["bridger", "BRIDGER", 0, "techno", "ski", 0, "Deer Park to the Ridge, eight lifts deep.", "THE RIDGE"],
+ ["bozeman", "BOZEMAN", 0, "house", "city", 0, "", ""],
+ ["bigsky", "BIG SKY", 0, "peak", "ski", 0, "Lone Peak, Andesite and Moonlight Basin.", "ANDESITE|LONE PEAK|MOONLIGHT"],
+ ["targhee", "TARGHEE", 1, "liquid", "ski", 0, "Deep powder on the snowy west side of the Tetons.", "FRED'S MOUNTAIN"],
+ ["jackson", "JACKSON HOLE", 1, "peak", "ski", 0, "The Tram, Rendezvous Bowl and Corbet's Couloir.", "RENDEZVOUS"],
+ ["snowking", "SNOW KING", 1, "disco", "ski", 1, "Jackson's steep town hill, lit up at night.", "SNOW KING SUMMIT"],
+ ["steamboat", "STEAMBOAT", 2, "house", "ski", 1, "Champagne Powder in the trees on Mt Werner, under the lights.", "MT WERNER"],
+ ["winterpark", "WINTER PARK", 2, "electro", "ski", 0, "Mary Jane's bumps and Parsenn Bowl.", "PARSENN BOWL"],
+ ["abasin", "A-BASIN", 2, "breaks", "ski", 0, "The Legend: Pallavicini and the East Wall.", "EAST WALL"],
+ ["breck", "BRECK", 2, "trance", "ski", 0, "Peak 6 to Peak 10 and the Imperial Express.", "PEAK 6|PEAK 8|PEAK 10"],
+ ["vail", "VAIL", 2, "dnb", "ski", 0, "Miles of wide-open Back Bowls.", "BACK BOWLS"],
+ ["dunes", "SAND DUNES", 2, "dubstep", "sand", 0, "The tallest dunes in North America, under the Sangre de Cristos.", ""],
+ ["sundance", "SUNDANCE", 3, "garage", "ski", 1, "Night laps below Mt Timpanogos.", "BEARCLAW CABIN"],
+ ["snowbird", "SNOWBIRD", 3, "dnb", "ski", 0, "The Tram to Hidden Peak and Mineral Basin.", "HIDDEN PEAK"],
+ ["alta", "ALTA", 3, "breaks", "ski", 0, "Skiers only: the Baldy Chutes and High Rustler.", "MT BALDY"],
+ ["brighton", "BRIGHTON", 3, "trance", "ski", 1, "Big Cottonwood Canyon under the lights.", "MILLICENT"],
+ ["snowbasin", "SNOWBASIN", 3, "house", "ski", 0, "Mount Ogden and the John Paul downhill.", "ALLEN PEAK"],
+ ["sunvalley", "SUN VALLEY", 4, "house", "ski", 0, "Long, fast groomers off Baldy above Ketchum.", "BALD MOUNTAIN"],
+ ["bogus", "BOGUS", 4, "garage", "ski", 1, "Boise's big night-skiing hill on Shafer Butte.", "SHAFER BUTTE"],
+ ["brundage", "BRUNDAGE", 4, "liquid", "ski", 0, "Deep snow high above McCall and Payette Lake.", "BRUNDAGE SUMMIT"],
+ ["schweitzer", "SCHWEITZER", 4, "trance", "ski", 0, "Two huge bowls above Lake Pend Oreille.", "SKY HOUSE"],
+ ["missionridge", "MISSION RIDGE", 5, "electro", "ski", 0, "The sunny side of the Cascades and Bomber Bowl.", "BOMBER BOWL"],
+ ["stevens", "STEVENS", 5, "peak", "ski", 1, "Seventh Heaven on the Cascade crest, lit at night.", "SEVENTH HEAVEN"],
+ ["baker", "MT BAKER", 5, "dnb", "ski", 0, "World-record snow under Mt Shuksan.", "PAN DOME"],
+ ["crystal", "CRYSTAL", 5, "breaks", "ski", 0, "The gondola next to Mt Rainier and the Southback.", "SUMMIT HOUSE"],
+ ["timberline", "TIMBERLINE", 6, "disco", "ski", 0, "The Palmer Snowfield on the shoulder of Mt Hood.", "PALMER"],
+ ["bachelor", "BACHELOR", 6, "techno", "ski", 0, "Ski off a 9,065-foot volcano in any direction.", "BACHELOR SUMMIT"],
+ ["ashland", "ASHLAND", 6, "garage", "ski", 0, "The Bowl, high in the Siskiyous.", "THE BOWL"],
+ ["shasta", "SHASTA", 7, "trance", "ski", 1, "Night skiing under a 14,000-foot volcano.", "COYOTE BUTTE"],
+ ["palisades", "PALISADES", 7, "peak", "ski", 0, "KT-22, Siberia Bowl and Granite Chief.", "KT-22|HIGH CAMP|GRANITE CHIEF"],
+ ["kirkwood", "KIRKWOOD", 7, "breaks", "ski", 0, "The Wall, Chair 10 and deep Sierra snow.", "THIMBLE PEAK"],
+ ["mammoth", "MAMMOTH", 7, "peak", "ski", 0, "Cornice Bowl, Climax and Dave's Run.", "MAMMOTH SUMMIT"],
+ ["bigbear", "BIG BEAR", 7, "house", "ski", 0, "SoCal sunshine and big terrain parks.", "BEAR PEAK"],
+ ["vegas", "VEGAS", 21, "disco", "city", 0, "Parade night on the Las Vegas Strip.", ""],
+ ["mtrose", "MT ROSE", 21, "electro", "ski", 0, "Tahoe's highest base and the Chutes off Slide Mountain.", "SLIDE MOUNTAIN"],
+ ["dust", "THE DUST", 21, "techno", "playa", 0, "The Party in the Dust on the Black Rock playa.", ""],
+ ["huntington", "HUNTINGTON", 8, "breaks", "surf", 0, "Surf City USA, right by the pier.", ""],
+ ["huntington_night", "HB NIGHT", 8, "trance", "surf", 0, "Red tide: every breaking wave glows blue.", ""],
+ ["catalina", "CATALINA", 8, "disco", "surf", 0, "Open-ocean swell out in the Catalina Channel.", ""],
+ ["catalina_night", "CATALINA NIGHT", 8, "liquid", "surf", 0, "Glowing plankton out in the channel after dark.", ""],
+ ["pacific", "PACIFIC", 8, "liquid", "ocean", 0, "The coral reef on the floor of the Pacific.", ""],
+ ["pacific_night", "PACIFIC NIGHT", 8, "garage", "ocean", 0, "", ""],
+ ["titanic", "TITANIC", 8, "techno", "ocean", 0, "", ""],
+ ["kilauea", "KILAUEA", 9, "techno", "lava", 0, "", ""],
+ ["orbit", "ORBIT", 10, "trance", "space", 0, "", ""],
+ ["moon", "THE MOON", 11, "liquid", "moon", 0, "", ""],
+ ["mars", "MARS", 12, "electro", "mars", 0, "", ""],
+ ["asteroids", "ASTEROIDS", 13, "dnb", "space", 0, "", ""],
+ ["jupiter", "JUPITER", 14, "dubstep", "space", 0, "", ""],
+ ["saturn", "SATURN", 15, "trance", "space", 0, "", ""],
+ ["uranus", "URANUS", 16, "liquid", "moon", 0, "", ""],
+ ["neptune", "NEPTUNE", 17, "electro", "space", 0, "", ""],
+ ["pluto", "PLUTO", 18, "house", "moon", 0, "", ""],
+ ["records", "RECORDS", 19, "disco", "space", 0, "", ""],
+ ["mothership", "MOTHERSHIP", 20, "hardtechno", "mars", 0, "The Alien DJ's mothership, big as a city.", ""]
+].map((a,i)=>({id:a[0],label:a[1],state:TOUR_STATES[a[2]],song:a[3],kind:a[4],night:!!a[5],spot:a[6],peak:a[7],i}));
+const TOUR_BY=Object.fromEntries(TOUR_STOPS.map(s=>[s.id,s]));
+const TOUR=(()=>{const q=new URLSearchParams(location.search),l=q.get('tour');return {open:l==null?null:new Set(l.split('.').filter(Boolean)),at:q.get('at')||''};})();
+function tourOpen(id){return !TOUR.open||TOUR.open.has(id);}
+// how far along the tour a stop is, 0 at the first stop of its kind and 1 at the last (sets the difficulty)
+function tourTier(id,kind){const L=TOUR_STOPS.filter(s=>s.kind===kind),k=L.findIndex(s=>s.id===id);return L.length>1&&k>=0?k/(L.length-1):0;}
+// which level to show first: the first of these that is open, otherwise the furthest stop reached (or the first one, played on its own)
+function tourPick(list,prefer,isOpen){for(const id of prefer){const l=list.find(x=>x.id===id);if(l&&isOpen(l))return l.id;}const o=list.filter(isOpen);return ((TOUR.open?o[o.length-1]:o[0])||list[0]).id;}
+// the level chips, laid out state by state the way the tour runs. Locked levels stay hidden.
+function tourChips(el,list,o){el.innerHTML='';el.classList.add('tourrows');let cur=null,row=null;
+  for(const l of list){if(!o.isOpen(l))continue;const st=o.stateOf(l);if(st!==cur){cur=st;if(st){const h=document.createElement('div');h.className='tst';h.textContent=st;el.appendChild(h);}row=document.createElement('div');row.className='row';el.appendChild(row);}
+    const b=mkBtn('chip'+(l.id===o.sel?' on':'')+(o.nightOf&&o.nightOf(l)?' nt':''),o.labelOf(l),()=>o.pick(l));row.appendChild(b);}}
+// a line under the picker about what opens next on the tour
+function tourNextLine(list,isOpen,what){if(!TOUR.open)return '';const n=list.find(l=>!isOpen(l));return n?` <span class="tnext">More ${what} open as Jak tours. Next: <b>${n.stopLabel||n.name}</b>.</span>`:'';}
+// ---------- the tracks: a summit race at every ski area on the tour, the Dune Derby and the Moon 500 ----------
+// Each ski area races to its own summit (three of them on the big Triple Crown mountains) with its own music,
+// and the course bends its own way, so no two mountains drive the same.
+const TT=Object.fromEntries(TRACK_TEMPLATES.map(t=>[t.id,t]));
+function strHash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function stopTrack(s){const peaks=s.peak.split('|'),crown=peaks.length>1,base=crown?TT.crown:TT.snow,h=strHash(s.id),flip=h&1?-1:1,bend=0.85+((h>>>3)%31)/100;let k=0;
+  const legs=base.legs.map(L=>{const o=Object.assign({},L);if(o.c)o.c=Math.round(o.c*flip*bend*10)/10;if(o.summit)o.summit=peaks[Math.min(k++,peaks.length-1)];return o;});
+  const blurb=crown?`${s.spot} Up through the trees to ${peaks[0]}, along the ridge over ${peaks[1]} and ${peaks[2]}, then all the way back down to the base.`
+    :`${s.spot} Climb from the lodge through the timber to ${peaks[0]}, then drop back down a different line through the trees.`;
+  return Object.assign({},base,{id:s.id,name:s.label,stopLabel:s.label,state:s.state,song:s.song,tag:crown?'3 SUMMITS':'1 SUMMIT',blurb,legs});}
+const TRACKS=TOUR_STOPS.map(s=>s.kind==='ski'?stopTrack(s):s.id==='dunes'?Object.assign({},TT.dunes,{id:'dunes',stopLabel:s.label,state:s.state}):s.id==='moon'?Object.assign({},TT.moon,{id:'moon',stopLabel:s.label,state:s.state}):null).filter(Boolean);
 const TRACK_BY=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
-// the Summit Run is the track at every ski area, so it takes that mountain's name when the main game sends it
-const AT_NAME=(new URLSearchParams(location.search).get('name')||'').toUpperCase().slice(0,22);
-function trackName(t){return t.id==='snow'&&AT_NAME?AT_NAME:t.name;}
+function trackName(t){return t.name;}
 function rngK(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 // ---------- building a course: road segments with curves, smooth hills, scenery and pickups ----------
@@ -819,9 +991,11 @@ function kartSprite(rid,driver,lean,fr){
     R(11+o,19,26,18,K);R(12+o,20,24,16,r.col);R(12+o,32,24,4,r.col2);R(12+o,20,24,2,'#ffffff');
     R(14+o,29,4,3,'#ff3b5c');R(30+o,29,4,3,'#ff3b5c');R(20+o,27,8,5,'#ffffff');R(21+o,28,6,3,K);
     if(r.jak){ // Jak: white with orange stripes, antlers and ears up front
-      R(12+o,24,24,2,'#ff6a14');
+      R(12+o,24,24,2,r.stripe||'#ff6a14');
       for(const s of [-1,1]){const bx=24+o+s*9;R(bx-1,2,2,14,'#8a5a2a');R(bx+s*2,5,3,2,'#8a5a2a');R(bx+s*4,2,2,4,'#8a5a2a');R(bx-s*3,8,3,2,'#8a5a2a');}
       R(18+o,6,3,9,'#f6f6f8');R(27+o,6,3,9,'#f6f6f8');R(19+o,7,1,6,'#ff8fc8');R(28+o,7,1,6,'#ff8fc8');}
+    if(r.style==='spryte'){R(14+o,9,20,2,K);R(14+o,9,2,11,'#c8ccd8');R(32+o,9,2,11,'#c8ccd8');R(15+o,10,18,1,'#e8ecf4');}
+    if(r.style==='groomer'){R(5+o,33,38,9,K);R(6+o,34,36,7,'#5a5a68');for(let q=0;q<34;q+=3)R(7+o+q,38,2,2,'#8a8a98');R(22+o,7,4,3,'#ffb020');}
     // the driver
     const dj=RACERS[driver]||r,hx=17+o*2;R(hx,12,14,9,K);R(hx+1,13,12,8,dj.jacket||'#1a1a22');drawHeadBack(dj.head||driver,hx,2);
   });}
@@ -831,6 +1005,8 @@ function decorSprite(kind,v){return sprCanvas('d'+kind+v,24,32,()=>{const K=PAL.
   else{R(2,18,20,14,K);R(3,19,18,12,'#7a7a88');R(5,19,8,3,'#9a9aa8');R(6,22,3,2,'#5a5a68');R(15,26,4,2,'#5a5a68');}});}
 function boxSprite(f){return sprCanvas('box'+f,20,22,()=>{const K=PAL.K;R(1,1,18,18,K);for(let y=0;y<16;y++)for(let x=0;x<16;x++)R(2+x,2+y,1,1,((x>>2)+(y>>2)+f)%2?'#c8ccd8':'#ffffff');
   for(let k=0;k<4;k++)R(4+((k*5+f*3)%12),4+((k*7)%12),2,2,['#ff4fd8','#5fe8ff','#ffd23f','#3ad06a'][k]);txt('?',10,6,'#140b22',8,'center',null);});}
+function crateSprite(f){return sprCanvas('crate'+f,20,22,()=>{const K=PAL.K;R(1,1,18,18,K);R(2,2,16,16,f%2?'#2a8a55':'#3ad06a');R(2,2,16,2,'#8affb0');R(2,16,16,2,'#1f6b45');
+  R(8,4,4,12,'#ffffff');R(4,8,12,4,'#ffffff');});}
 function carrotSprite(){return sprCanvas('carrot',12,20,()=>drawCarrot(0,2,0,false));}
 function itemIcon(id,x,y){const K=PAL.K;
   switch(id){
@@ -901,28 +1077,48 @@ muteBtn.textContent=AudioK.isMuted()?'SOUND: OFF':'SOUND: ON';
 const params=new URLSearchParams(location.search);
 const EMBED=params.get('embed')==='1';
 let STICK=ls.get('jak-stick');if(!['left','center','right'].includes(STICK))STICK='center';document.body.dataset.stick=STICK;
-let sel={crew:CREW_BY[params.get('crew')]?params.get('crew'):(ls.get('kart-crew')||'bk'),track:TRACK_BY[params.get('track')]?params.get('track'):(ls.get('kart-track')||'snow')};
-if(!CREW_BY[sel.crew])sel.crew='bk';if(!TRACK_BY[sel.track])sel.track='snow';
+let sel={cat:CATS[ls.get('kart-cat')]?ls.get('kart-cat'):'jak',paint:Math.min(PAINTS.length-1,parseInt(ls.get('kart-paint')||'0',10)||0),crew:CREW_BY[params.get('crew')]?params.get('crew'):(ls.get('kart-crew')||'bk'),track:tourPick(TRACKS,[params.get('track'),TOUR.at,ls.get('kart-track')],t=>tourOpen(t.id))};
+if(!CREW_BY[sel.crew])sel.crew='bk';if(!TRACK_BY[sel.track])sel.track=TRACKS[0].id;
 function bests(){try{return JSON.parse(ls.get('kart-best')||'{}')||{};}catch(e){return{};}}
 function mkBtn(cls,text,fn){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b;}
+function pickCat(id){sel.cat=id;ls.set('kart-cat',id);sfx.tick();renderMenu();}
+function pickPaint(i){sel.paint=i;ls.set('kart-paint',String(i));sfx.tick();renderMenu();}
 function renderMenu(){
+  const ct=$('catRow');ct.innerHTML='';CAT_IDS.forEach(id=>ct.appendChild(mkBtn('chip'+(id===sel.cat?' on':''),CATS[id].name,()=>pickCat(id))));
+  const pr=$('paintRow');pr.innerHTML='';PAINTS.forEach((p,i)=>{const b=mkBtn('swatch'+(i===sel.paint?' on':''),'',()=>pickPaint(i));b.style.background=p[0];b.setAttribute('aria-label','paint '+(i+1));pr.appendChild(b);});
   const cr=$('crewRow');cr.innerHTML='';CREW.forEach(c=>cr.appendChild(mkBtn('chip'+(c.id===sel.crew?' on':''),c.name,()=>{sel.crew=c.id;ls.set('kart-crew',c.id);sfx.tick();renderMenu();})));
-  const rr=$('runRow');rr.innerHTML='';TRACKS.forEach(t=>rr.appendChild(mkBtn('chip'+(t.id===sel.track?' on':''),trackName(t),()=>{sel.track=t.id;ls.set('kart-track',t.id);sfx.tick();renderMenu();})));
+  tourChips($('runRow'),TRACKS,{isOpen:t=>tourOpen(t.id),stateOf:t=>t.state,labelOf:t=>t.name,sel:sel.track,pick:t=>{sel.track=t.id;ls.set('kart-track',t.id);sfx.tick();renderMenu();}});
   const t=TRACK_BY[sel.track],b=bests()[t.id];
-  $('menuStatus').innerHTML=`<b>${t.tag}</b> ${t.blurb} Eight snowcats: you, the crew, the Yeti, the Scorpion, Zorp and the 2 Faced Jester. First to a summit is <b>King of the Mountain</b> (+3 carrots).${b?` Best finish: <b>${b}</b>`:''}`;
+  $('menuStatus').innerHTML=`<b>${t.name}</b> <b>${t.tag}</b> ${t.blurb} Eight battle snowcats. Every one has a <b>disco disc</b>, a homing <b>carrot rocket</b> and a <b>snow mortar</b> bolted on. Today's track boss is <b>${RACERS[bossOf(t)].name}</b>: weapons slow a boss, but bosses can't be wrecked. Wreck rivals for <b>cash</b>, place well for <b>credits</b>, then spend them in the <b>garage</b>.${b?` Best finish: <b>${b}</b>`:''}${tourNextLine(TRACKS,q=>tourOpen(q.id),'tracks')}`;
   const sr=$('stickRow');sr.querySelectorAll('button').forEach(x=>x.remove());
   if(coarse)['left','center','right'].forEach(s=>sr.appendChild(mkBtn('chip'+(s===STICK?' on':''),s.toUpperCase(),()=>{STICK=s;ls.set('jak-stick',s);document.body.dataset.stick=s;renderMenu();})));
   else sr.hidden=true;
 }
+
+// ---------- the garage: cash buys snowcat upgrades, credits buy weapon upgrades ----------
+const garageEl=$('garage');
+function openGarage(){setMode('garage');renderGarage();sfx.tick();}
+function renderGarage(){
+  $('garMoney').innerHTML=`CASH <b>$${GAR.cash}</b> &nbsp; CREDITS <b>${GAR.cr}</b> &nbsp; Upgrades work on every snowcat.`;
+  const mk=(el,list)=>{el.innerHTML='';for(const u of list){const l=lv(u.id),cost=l<UP_MAX?upCost(u,l):0,have=u.cur==='cash'?GAR.cash:GAR.cr,can=l<UP_MAX&&have>=cost;
+    const n=document.createElement('div');n.className='k';n.innerHTML=`${u.name}<small>${u.desc}</small>`;
+    const p=document.createElement('div');p.innerHTML=Array.from({length:UP_MAX},(_,i)=>`<span class="pip${i<l?' on':''}"></span>`).join('');
+    const b=mkBtn('chip'+(can?' on':''),l>=UP_MAX?'MAX':(u.cur==='cash'?'$'+cost:cost+' CR'),()=>{if(!can){sfx.tick();return;}
+      if(u.cur==='cash')GAR.cash-=cost;else GAR.cr-=cost;GAR.lv[u.id]=l+1;saveGar();sfx.chomp();renderGarage();});
+    el.append(n,p,b);}};
+  mk($('upgCar'),UPG.filter(u=>u.cur==='cash'));mk($('upgWpn'),UPG.filter(u=>u.cur==='cr'));
+  const gb=$('garBtns');gb.innerHTML='';gb.appendChild(mkBtn('start','RACE',()=>startRun()));gb.appendChild(mkBtn('start quiet','BACK',toMenu));}
 
 // ---------- input ----------
 const keys={};const joy={active:false,id:null,x:0,y:0,ox:0,oy:0,fixed:false};let kAng=0;
 addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(mode==='play'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
   keys[k]=true;if(e.repeat)return;
-  if(mode==='play'){if(k===' '||k==='j'||k==='k'||k==='x')doItem();else if(k==='p'||k==='Escape')togglePause();else if(paused)togglePause();}
+  if(mode==='play'){if(k===' '||k==='j')doItem();else if(k==='x'||k==='k'||k==='Shift'||k==='e')doSwitch();else if(k==='z'||k==='l'||k==='c')doJump();else if(k==='p'||k==='Escape')togglePause();else if(paused)togglePause();}
   else if(mode==='menu'){if(k==='Enter'&&document.activeElement===document.body)startRun();
-    else if(k==='ArrowLeft'||k==='ArrowRight'){const i=CREW.findIndex(c=>c.id===sel.crew),n=(i+(k==='ArrowLeft'?-1:1)+CREW.length)%CREW.length;sel.crew=CREW[n].id;sfx.tick();renderMenu();}}
+    else if(k==='ArrowLeft'||k==='ArrowRight'){const i=CAT_IDS.indexOf(sel.cat),n=(i+(k==='ArrowLeft'?-1:1)+CAT_IDS.length)%CAT_IDS.length;pickCat(CAT_IDS[n]);}
+    else if(k==='ArrowUp'||k==='ArrowDown'){pickPaint((sel.paint+(k==='ArrowUp'?-1:1)+PAINTS.length)%PAINTS.length);}}
+  else if(mode==='garage'&&k==='Escape')toMenu();
   else if(mode==='results'&&k==='Enter'&&document.activeElement===document.body)(EMBED?exitToHost:startRun)();});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
@@ -945,13 +1141,17 @@ function stickMove(e){if(!joy.active||e.pointerId!==joy.id)return;let dx=e.clien
 function stickUp(e){if(e.pointerId!==joy.id)return;joy.active=false;joy.x=joy.y=0;knob.style.transform='';}
 [[cv,false],[pad,true]].forEach(([el,fixed])=>{el.addEventListener('pointerdown',stickDown(el,fixed));el.addEventListener('pointermove',stickMove);el.addEventListener('pointerup',stickUp);el.addEventListener('pointercancel',stickUp);});
 trickBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doItem();});
+const wpnBtn=$('wpnBtn'),jumpBtn=$('jumpBtn');
+wpnBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doSwitch();});
+jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doJump();});
 overlay.addEventListener('pointerdown',e=>{if(paused){e.preventDefault();togglePause();}});
 pauseBtn.addEventListener('click',()=>togglePause());
 quitBtn.addEventListener('click',()=>{if(mode==='play')toMenu();});
 muteBtn.addEventListener('click',()=>{AudioK.init();muteBtn.textContent=AudioK.toggle()?'SOUND: OFF':'SOUND: ON';});
 $('goBtn').addEventListener('click',()=>startRun());
+$('garBtn').addEventListener('click',()=>openGarage());
 function menuTap(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
-  if(y>=PORT_Y-4&&y<=PORT_Y+52){const i=Math.floor((x-PORT_X0+6)/60);if(i>=0&&i<CREW.length){sel.crew=CREW[i].id;ls.set('kart-crew',sel.crew);sfx.tick();renderMenu();}}}
+  if(y>=60&&y<=150&&x>70&&x<186){pickCat(CAT_IDS[(CAT_IDS.indexOf(sel.cat)+1)%CAT_IDS.length]);}}
 
 // ---------- screen fitting: a run fills the display ----------
 const screenEl=$('screen'),topbarEl=document.querySelector('.topbar'),fsBtn=$('fsBtn');
@@ -988,7 +1188,7 @@ fsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFS();});
 // ---------- game state ----------
 let mode='menu',paused=false,G=null,T=0,last=0;
 function setMode(m){mode=m;document.body.dataset.mode=m;
-  menuEl.hidden=m!=='menu';controlsEl.hidden=m!=='play';hintEl.hidden=true;resultsEl.hidden=m!=='results';
+  menuEl.hidden=m!=='menu';$('garage').hidden=m!=='garage';controlsEl.hidden=m!=='play';hintEl.hidden=true;resultsEl.hidden=m!=='results';
   pauseBtn.hidden=quitBtn.hidden=m!=='play';if(EMBED)quitBtn.hidden=true;fsBtn.hidden=!(fsSupported&&m==='play');
   fitScreen();requestAnimationFrame(fitScreen);if(m==='play')window.scrollTo(0,0);}
 function toMenu(){paused=false;overlay.hidden=true;G=null;setMode('menu');AudioK.setHype(false);AudioK.setSong('map');renderMenu();}
@@ -1006,18 +1206,27 @@ function startRun(opts={}){
   // eight on the grid at the lodge: you in Jak, the rest of the crew, then the bosses
   const ids=[...CREW.map(c=>c.id).filter(id=>id!==crew),'yeti','scorp','alien','jester'];
   const order=['scorp','yeti',ids[0],'alien',null,ids[1],'jester',ids[2]];
-  const karts=order.map((rid,slot)=>{const row=slot>>1,col=slot%2?1:-1,me=rid===null,r=me?RACERS.jak:RACERS[rid];
-    return{me,rid:me?'jak':rid,driver:me?crew:rid,name:me?'YOU':r.name,z:TK.startZ-SEG*1.5-row*SEG*2.2,x:col*0.42,spd:0,yw:0,vy:0,pvy:0,h:0,air:false,
+  const boss=bossOf(tr),myRid=meRid();
+  const karts=order.map((rid,slot)=>{const row=slot>>1,col=slot%2?1:-1,me=rid===null,r=me?RACERS[myRid]:RACERS[rid];
+    return{me,boss:rid===boss,armMax:me?armMaxMe():3,arm:me?armMaxMe():3,shield:'ok',darkT:0,turboOff:0,wreck:0,fireT:2+Math.random()*4,w:[1,1,1],ws:0,jumpCD:0,rid:me?myRid:rid,driver:me?crew:rid,name:me?'YOU':r.name,z:TK.startZ-SEG*1.5-row*SEG*2.2,x:col*0.42,spd:0,yw:0,vy:0,pvy:0,h:0,air:false,
       item:null,boost:0,spin:0,slow:0,star:0,carrots:0,lean:0,roll:0,lane:col*0.42,skill:me?1:(r.skill||0.93+Math.random()*0.04),useT:1+Math.random()*3,
       done:false,fin:0,kom:0,hitT:0,padT:0,nextSum:0,scr:null};});
-  karts.forEach(k=>{k.yw=roadY(TK,k.z);});
+  karts.forEach(k=>{k.yw=roadY(TK,k.z);if(k.boss)k.skill=Math.min(1.03,k.skill+0.05);});
   const me=karts.find(k=>k.me);
-  G={tr,TK,karts,me,crew,phase:'count',countT:3.6,time:0,sp:[],floats:[],shots:[],patches:[],clouds:[],banner:null,shake:0,skyX:0,finT:0,result:null,komGot:0,carrotsGot:0,auto:!!SnowcatGP._auto};
-  joy.active=false;joy.x=joy.y=0;knob.style.transform='';paused=false;overlay.hidden=true;trickBtn.textContent='ITEM';
-  hintEl.innerHTML=coarse?'<b>Steer</b> with the stick, <b>down</b> brakes. Grab <b>? boxes</b> and tap <b>ITEM</b>. Brake before the downhill bends or the trees get you.'
-    :'<b>Left / right</b> to steer, <b>down</b> brakes. Grab <b>? boxes</b> and press <b>SPACE</b>. Brake before the downhill bends or the trees get you.';
+  G={tr,TK,karts,me,crew,boss:karts.find(k=>k.boss),phase:'intro',introT:3.6,cash:0,wrecks:0,mines:[],booms:[],jumpReq:false,countT:3.6,time:0,sp:[],floats:[],shots:[],patches:[],clouds:[],banner:null,shake:0,skyX:0,finT:0,result:null,komGot:0,carrotsGot:0,auto:!!SnowcatGP._auto};
+  joy.active=false;joy.x=joy.y=0;knob.style.transform='';paused=false;overlay.hidden=true;trickBtn.textContent='FIRE';
+  hintEl.innerHTML=coarse?'<b>Steer</b> with the stick, <b>down</b> brakes. <b>FIRE</b> shoots the weapon you have up, <b>WEAPON</b> switches, <b>JUMP</b> hops (land on a snowcat to stomp it). Wreck rivals for cash.'
+    :'<b>Left / right</b> to steer, <b>down</b> brakes. <b>SPACE</b> fires, <b>X</b> switches weapon, <b>Z</b> jumps (land on a snowcat to stomp it). Wreck rivals for cash.';
   setMode('play');AudioK.setHype(false);AudioK.setSong(null);
 }
+function meRid(){const id='me_'+sel.cat+'_'+sel.paint;if(!RACERS[id]){const p=PAINTS[sel.paint]||PAINTS[0],j=sel.cat==='jak';
+  RACERS[id]={name:'YOU',col:j?'#f6f6f8':p[0],col2:j?p[0]:p[1],stripe:p[0],jak:j,style:sel.cat,jacket:'#1a1a22'};}return id;}
+function meCat(){return CATS[sel.cat]||CATS.jak;}
+function meTop(k){const c=meCat(),eng=0.92+0.012*c.spd+0.015*lv('engine'),tb=k.turboOff>0?1:1.03+0.01*c.trb+0.012*lv('turbo');return eng*tb;}
+function meGrip(){const c=meCat();return clamp(1.15-0.05*c.grp-0.04*lv('tires'),0.6,1.1);}
+function armMaxMe(){return 3+meCat().arm+lv('armor');}
+function jumpCDMe(){return 3-0.3*lv('jump');}
+function wRech(q){return WEAP[q].rech*(1-0.1*lv(WEAP[q].id));}
 function setBanner(text,sub,col=PAL.Y,dur=1.6){G.banner={text,sub,col,t:dur,d:dur};}
 function floatText(text,col){G.floats.push({text,col,t:1.2});}
 function ord(n){return n+(n===1?'ST':n===2?'ND':n===3?'RD':'TH');}
@@ -1034,11 +1243,53 @@ function useItem(k){const it=k.item;if(!it||k.spin>0)return;k.item=null;
   else if(it==='beans'){k.boost=Math.max(k.boost,1.6);k.farting=1.6;if(k.me){sfx.fart();floatText('BRRRAP!','#9ad03a');}}
   else if(it==='disco'){k.star=5;if(k.me){sfx.party();floatText('DISCO BALL!','#ffd23f');AudioK.setHype(true);}}
 }
+// ---------- weapons: always mounted, each one recharges after a shot ----------
+function fireWeapon(k,q){if(k.wreck>0||k.done||k.spin>0)return;
+  if(k.me){if(k.w[q]<1){sfx.tick();return;}k.w[q]=0;}
+  const L=k.me?lv(WEAP[q].id):1,id=WEAP[q].id;
+  if(id==='disc'){G.shots.push({kind:'disc',z:k.z+KL,x:k.x,vx:k.me?k.lean*0.5:(Math.random()-0.5)*0.4,spd:k.spd+5200+L*600,t:2.4+L*0.2,from:k,dmg:1,age:0});if(k.me)sfx.disc();}
+  else if(id==='rocket'){const tgt=targetAhead(k,9000);G.shots.push({kind:'rocket',z:k.z+KL,x:k.x,spd:k.spd+3600+L*450,t:3.2,from:k,tgt,turn:1.4+L*0.35,dmg:2,age:0});if(k.me){sfx.rocket();if(!tgt)floatText('NO LOCK','#a596c4');}}
+  else{G.shots.push({kind:'mortar',z0:k.z,z:k.z,land:k.z+2400+L*250+k.spd*0.35,x:k.x+(k.lean||0)*0.2,p:0,dur:0.95,h:0,t:3,from:k,dmg:3,age:0});if(k.me)sfx.mortar();}}
+function targetAhead(k,range){let best=null,bd=1e9;for(const o of G.karts){if(o===k||o.done||o.wreck>0)continue;const dz=o.z-k.z;if(dz>200&&dz<range){const d=dz+Math.abs(o.x-k.x)*3000;if(d<bd){bd=d;best=o;}}}return best;}
+// armor and the shield light: a hit turns the shield dark red for a moment, a second hit while it is dark kills the turbo
+function hurt(k,d,from,why){if(k.wreck>0||k.done||k.h>350||k.star>0)return false;
+  if(k.boss){k.slow=Math.max(k.slow||0,0.7);k.spd*=0.8;if(from&&from.me){floatText('BOSS SLOWED!','#ffd23f');sfx.bump();}return true;}
+  if(k.shield==='dark'){k.turboOff=k.me?4.5:3;if(k.me)floatText('TURBO DOWN!','#a596c4');}
+  k.shield='dark';k.darkT=2.4;k.arm-=d;k.spd*=0.62;
+  if(k.me){sfx.hurt();G.shake=0.4;floatText(why||'HIT!','#ff6b6b');}
+  else if(from&&from.me&&k.arm>0)floatText(why||'HIT!','#ff9a4d');
+  if(k.arm<=0)wreck(k,from);return true;}
+function wreck(k,from){k.arm=0;k.wreck=k.me?2.4:2.2;k.spd*=0.2;boomAt(k.z,k.x,true);
+  if(from&&from.me&&!k.me){G.cash+=100;G.wrecks++;setBanner('WRECKED!',`${k.name} +$100`,'#ff9a4d',1.6);sfx.thunder();}
+  if(k.me){setBanner('WRECKED!','BACK IN 2 SECONDS','#ff3b3b',2);sfx.over();G.shake=0.8;}}
+function recover(k){k.arm=k.me?Math.ceil(k.armMax*0.6):k.armMax;k.shield='ok';k.turboOff=0;k.x=clamp(k.x,-0.8,0.8);if(k.me)floatText('BACK ON TRACK','#3ad06a');}
+function boomAt(z,x,big){G.booms.push({z,x,t:big?0.9:0.55,d:big?0.9:0.55,big:!!big});if(!big&&Math.abs(z-G.me.z)<6000)sfx.bump();}
+function stompCheck(k){for(const o of G.karts){if(o===k||o.air)continue;if(Math.abs(o.z-k.z)<KL*1.3&&Math.abs(o.x-k.x)<0.42){if(hurt(o,3,k,'STOMPED!')){k.air=true;k.vy=2200;k.jumped=true;if(k.me){sfx.trick();G.shake=0.3;}}break;}}}
+// the rivals fight back: discs and rockets at whoever is ahead, mines dropped behind, and the boss fires back over its shoulder
+function cpuFight(k,dt){if(k.wreck>0||k.done||G.phase!=='race')return;k.fireT-=dt;if(k.fireT>0)return;
+  k.fireT=(k.boss?1.6:3)+Math.random()*(k.boss?2.4:4.5);
+  const tgt=targetAhead(k,3800);
+  if(tgt&&Math.abs(tgt.x-k.x)<0.5&&Math.random()<0.7){fireWeapon(k,Math.random()<0.75?0:1);return;}
+  const me=G.me,dz=me.z-k.z;
+  if(k.boss&&dz<0&&dz>-3000&&Math.random()<0.6){G.shots.push({kind:'disc',z:k.z-KL,x:k.x,vx:(me.x-k.x)*0.6,spd:Math.max(600,k.spd-4200),t:2.6,from:k,dmg:1,age:0});return;}
+  if(Math.random()<0.45)G.mines.push({z:k.z-KL*1.4,x:k.x,t:18,age:0,from:k});}
+function updShots(dt){for(const s of G.shots){s.t-=dt;s.age=(s.age||0)+dt;
+  if(s.laser){if(s.t<=0)spinOut(s.tgt,'ZAPPED!');continue;}
+  if(s.kind==='mortar'){s.p+=dt/s.dur;const p=Math.min(1,s.p);s.z=s.z0+(s.land-s.z0)*p;s.h=Math.sin(p*Math.PI)*2200;
+    if(s.p>=1){s.t=0;boomAt(s.z,s.x,false);for(const k of G.karts){if(k===s.from)continue;if(Math.abs(k.z-s.z)<KL*1.8&&Math.abs(k.x-s.x)<0.6)hurt(k,s.dmg,s.from,'MORTAR!');}}continue;}
+  s.z+=s.spd*dt;
+  if(s.kind==='rocket'&&s.tgt&&!s.tgt.done){s.x+=clamp(s.tgt.x-s.x,-s.turn*dt,s.turn*dt);if(s.tgt.z>s.z)s.spd=Math.max(s.spd,s.tgt.spd+2500);}
+  if(s.kind==='disc'){s.x+=(s.vx||0)*dt;if(Math.abs(s.x)>1.08){s.x=Math.sign(s.x)*1.08;s.vx=-(s.vx||0)*0.9-Math.sign(s.x)*0.15;}}
+  for(const k of G.karts){if(k===s.from&&s.age<0.6)continue;if(Math.abs(k.z-s.z)<KL&&Math.abs(k.x-s.x)<0.34&&k.h<350){if(hurt(k,s.dmg,s.from,s.kind==='disc'?'DISCO DISC!':s.kind==='rocket'?'CARROT ROCKET!':'SNOWBALLED!')){s.t=0;boomAt(s.z,s.x,false);}break;}}}}
+function doSwitch(){if(mode!=='play'||paused||!G)return;const m=G.me;m.ws=(m.ws+1)%WEAP.length;sfx.tick();floatText(WEAP[m.ws].name,WEAP[m.ws].col);
+  wpnBtn.classList.add('hit');setTimeout(()=>wpnBtn.classList.remove('hit'),110);}
+function doJump(){if(mode!=='play'||paused||!G)return;if(G.phase==='race')G.jumpReq=true;jumpBtn.classList.add('hit');setTimeout(()=>jumpBtn.classList.remove('hit'),110);}
 function spinOut(k,why){if(k.star>0||k.spin>0||k.done)return;k.spin=1.1;k.spd*=0.35;k.boost=0;if(k.me){sfx.hurt();G.shake=0.4;floatText(why||'SPUN OUT!','#ff6b6b');}}
 function doItem(){
   if(mode!=='play'||paused||!G)return;
   trickBtn.classList.add('hit');setTimeout(()=>trickBtn.classList.remove('hit'),110);
-  if(G.phase==='race'&&!G.me.done)useItem(G.me);
+  if(G.phase==='intro'){G.introT=0;return;}
+  if(G.phase==='race'&&!G.me.done)fireWeapon(G.me,G.me.ws);
 }
 function reachSummit(su,first,n){const tot=G.TK.summits.length,last=n===tot,pos=G.karts.filter(o=>o.nextSum>=n).length;
   if(first){G.komGot++;G.me.carrots=Math.min(10,G.me.carrots+3);sfx.gold();}else sfx.count(true);
@@ -1052,10 +1303,10 @@ function finishLine(){const p=placeOf(G.me);G.phase='finish';G.finT=0;G.myPlace=
 function autoInput(){const k=G.me,TK=G.TK,s=segAt(TK,k.z),sp=k.spd/VMAX,need=sp*s.curve*CF*(G.tr.kind==='moon'?1.25:1);
   let tx=0;const ahead=(z,d)=>z>k.z&&z<k.z+d;
   for(const c of TK.carrots)if(c.t<=0&&ahead(c.z,2500)){tx=c.x;break;}
-  for(const b of TK.boxes)if(b.t<=0&&!k.item&&ahead(b.z,2500)){tx=b.x>0?0.25:-0.25;break;}
+  for(const b of TK.boxes)if(b.t<=0&&k.arm<k.armMax&&ahead(b.z,2500)){tx=b.x>0?0.25:-0.25;break;}
   for(let j=1;j<14;j++){const q=TK.S[s.i+j];if(q&&q.pad!==undefined){tx=q.pad;break;}}
   for(const o of G.karts)if(!o.me&&ahead(o.z,1400)&&Math.abs(o.x-tx)<0.42){tx=clamp(o.x+(o.x>0?-0.6:0.6),-0.85,0.85);break;}
-  const ix=clamp(need+(tx-k.x)*1.8,-1,1);if(k.item&&Math.random()<0.02)useItem(k);return{ix,iy:Math.abs(need)>0.95?1:0};}
+  const ix=clamp(need+(tx-k.x)*1.8,-1,1);if(Math.random()<0.03)fireWeapon(k,Math.floor(Math.random()*3));return{ix,iy:Math.abs(need)>0.95?1:0};}
 function stepKart(k,dt,steerIn,brakeIn){
   const TK=G.TK,tr=G.tr,s=segAt(TK,k.z),sp=k.spd/VMAX,driving=k.me&&!k.done;
   let steer=0,brake=false;
@@ -1063,11 +1314,16 @@ function stepKart(k,dt,steerIn,brakeIn){
   else{ // the others hold a lane and pull around whoever is slower in front of them
     if(Math.random()<dt*0.25)k.lane=clamp(k.lane+(Math.random()-0.5)*0.7,-0.75,0.75);
     for(const o of G.karts){if(o===k)continue;const dz=o.z-k.z;if(dz>0&&dz<1600&&Math.abs(o.x-k.x)<0.38&&o.spd<k.spd){k.lane=clamp(o.x+(o.x>k.x?-0.56:0.56),-0.8,0.8);break;}}
-    if(!k.me){if(k.item){k.useT-=dt;if(k.useT<=0){useItem(k);k.useT=1+Math.random()*4;}}
+    if(!k.me){cpuFight(k,dt);
       const gap=(G.me.z-k.z)/TK.len;k.rubber=clamp(1+gap*1.5,0.86,1.14);}
   }
   // speed: the climb slows everyone down, the descent lets it run
-  let top=VMAX*clamp(1-1.3*s.sl,0.45,1.5)*(1+k.carrots*0.012)*(k.me?1:k.skill*(k.rubber||1));
+  let top=VMAX*clamp(1-1.3*s.sl,0.45,1.5)*(1+k.carrots*0.012)*(k.me?meTop(k):k.skill*(k.rubber||1));
+  if(k.turboOff>0){k.turboOff-=dt;if(!k.me)top*=0.9;}
+  if(k.darkT>0){k.darkT-=dt;if(k.darkT<=0)k.shield='ok';}
+  if(k.me){for(let q=0;q<WEAP.length;q++)k.w[q]=Math.min(1,k.w[q]+dt/wRech(q));if(k.jumpCD>0)k.jumpCD-=dt;}
+  if(k.wreck>0){k.wreck-=dt;top=0;k.spd*=Math.max(0,1-dt*5);if(k.wreck<=0)recover(k);}
+  if(driving&&G.jumpReq){G.jumpReq=false;if(!k.air&&k.jumpCD<=0&&k.wreck<=0){k.air=true;k.vy=3000+350*lv('jump');k.yw+=1;k.jumped=true;k.jumpCD=jumpCDMe();sfx.jump();}}
   if(Math.abs(k.x)>1.02&&!k.air)top*=k.star>0?0.9:0.5;
   if(!driving&&s.curve)top=Math.min(top,VMAX*0.97/(Math.abs(s.curve)*CF*(tr.kind==='moon'?1.25:1)));
   if(k.boost>0){k.boost-=dt;top*=1.4;}
@@ -1083,7 +1339,7 @@ function stepKart(k,dt,steerIn,brakeIn){
   // steering, and the bend pushing you to the outside (worse on ice, worse on the Moon)
   const ice=!k.air&&s.ice!==undefined&&Math.abs(k.x-s.ice)<0.4,dx=dt*2.3*Math.min(1.25,sp+0.2);
   if(driving){
-    if(!k.air){k.x+=steer*dx*(ice?0.45:1)*(k.spin>0?0:1);k.x-=dx*sp*s.curve*CF*(ice?1.7:1)*(tr.kind==='moon'?1.25:1);}
+    if(!k.air){k.x+=steer*dx*(ice?0.45:1)*(k.spin>0?0:1);k.x-=dx*sp*s.curve*CF*(ice?1.7:1)*(tr.kind==='moon'?1.25:1)*meGrip();}
     else k.x+=steer*dx*0.35;
     if(ice&&k.spd>3000&&!(G.iceT>0)){G.iceT=2;floatText('ICY!','#9ad8ff');}
   }else k.x+=clamp(k.lane-k.x,-dt*1.3,dt*1.3);
@@ -1100,7 +1356,7 @@ function stepKart(k,dt,steerIn,brakeIn){
   // move, then stick to the snow or fly off the top of a roller
   k.z+=k.spd*dt;
   const ry=roadY(TK,k.z),g=tr.kind==='moon'?3600:11000;
-  if(k.air){k.vy-=g*dt;k.yw+=k.vy*dt;if(k.yw<=ry){k.air=false;if(k.me&&k.vy<-900){sfx.land();G.shake=0.15;puff(W/2,200,10,tr.kind==='sand'?'#e8c070':tr.kind==='moon'?'#9a9aa8':'#ffffff');}k.yw=ry;k.pvy=s.sl*k.spd;}}
+  if(k.air){k.vy-=g*dt;k.yw+=k.vy*dt;if(k.yw<=ry){k.air=false;if(k.jumped){k.jumped=false;stompCheck(k);}if(k.me&&k.vy<-900){sfx.land();G.shake=0.15;puff(W/2,200,10,tr.kind==='sand'?'#e8c070':tr.kind==='moon'?'#9a9aa8':'#ffffff');}k.yw=ry;k.pvy=s.sl*k.spd;}}
   else{const vr=(ry-k.yw)/Math.max(dt,1e-4);
     if(vr<k.pvy-g*dt*1.4&&k.spd>1800){k.air=true;k.vy=k.pvy-g*dt;k.yw+=k.vy*dt;if(k.yw<=ry){k.air=false;k.yw=ry;}}
     else k.yw=ry;
@@ -1112,7 +1368,8 @@ function stepKart(k,dt,steerIn,brakeIn){
     if(k.me)reachSummit(su,first,k.nextSum);}
   if(!k.done&&k.z>=TK.finZ){k.done=true;k.fin=G.time;if(k.me)finishLine();}
   // ? boxes, carrots, ice patches and bean clouds
-  for(const b of TK.boxes){if(b.t>0||k.air)continue;if(Math.abs(k.z-b.z)<KL&&Math.abs(k.x-b.x)<0.3){b.t=3;if(!k.item){k.item=rollItem(k);if(k.me){sfx.gold();G.roulette=0.8;}}else if(k.me)sfx.tick();}}
+  for(const b of TK.boxes){if(b.t>0||k.air)continue;if(Math.abs(k.z-b.z)<KL&&Math.abs(k.x-b.x)<0.3){b.t=6;if(k.arm<k.armMax&&k.wreck<=0){k.arm=Math.min(k.armMax,k.arm+2);if(k.me){sfx.recruit();floatText('REPAIR +2','#3ad06a');}}else if(k.me)sfx.tick();}}
+  for(const m of G.mines)if(m.t>0&&m.age>0.5&&!k.air&&m.from!==k&&Math.abs(k.z-m.z)<KL*0.8&&Math.abs(k.x-m.x)<0.3){m.t=0;boomAt(m.z,m.x,false);hurt(k,2,m.from,'MINE!');}
   for(const c of TK.carrots){if(c.t>0)continue;if(Math.abs(k.z-c.z)<KL&&Math.abs(k.x-c.x)<0.3&&k.h<300){c.t=6;if(k.carrots<10)k.carrots++;if(k.me){sfx.chomp();G.carrotsGot++;}}}
   for(const p of G.patches)if(p.age>0.4&&!k.air&&Math.abs(k.z-p.z)<KL*0.8&&Math.abs(k.x-p.x)<0.32)spinOut(k,'ICE PATCH!');
   for(const c of G.clouds)if(c.from!==k&&Math.abs(k.z-c.z)<KL&&Math.abs(k.x-c.x)<0.4&&k.star<=0){if(!(k.slow>0)&&k.me)floatText('PEE-YEW!','#9ad03a');k.slow=0.6;}
@@ -1126,6 +1383,7 @@ function update(dt){
   if(G.shake>0)G.shake-=dt;if(G.iceT>0)G.iceT-=dt;
   if(mode!=='play'||paused)return;
   const TK=G.TK,tr=G.tr,inp=G.auto&&G.phase==='race'?autoInput():readInput(dt);
+  if(G.phase==='intro'){G.introT-=dt;if(G.introT<=0){G.phase='count';}return;}
   if(G.phase==='count'){const c0=Math.ceil(G.countT);G.countT-=dt;const c1=Math.ceil(G.countT);
     if(c1!==c0&&c1>0&&c1<=3){sfx.count(false);setBanner(String(c1),'','#ffffff',0.8);}
     if(G.countT<=0){G.phase='race';sfx.count(true);setBanner('GO!',TK.summits.length>1?`${TK.summits.length} SUMMITS, THEN THE BASE`:'TO THE SUMMIT!','#3ad06a',1.4);AudioK.setSong(tr.song);
@@ -1138,11 +1396,8 @@ function update(dt){
     if(a.star>0)spinOut(b,'DISCO BALLED!');else if(b.star>0)spinOut(a,'DISCO BALLED!');
     else{const push=(0.36-Math.abs(a.x-b.x))/2*(a.x<=b.x?1:-1);a.x-=push;b.x+=push;const back=a.z<b.z?a:b,front=back===a?b:a;back.spd=Math.min(back.spd,front.spd*0.97);if((a.me||b.me)&&Math.random()<0.15)sfx.bump();}}
   // snowballs, lasers, ice and clouds
-  for(const s of G.shots){s.t-=dt;
-    if(s.laser){if(s.t<=0)spinOut(s.tgt,'ZAPPED!');continue;}
-    s.z+=s.spd*dt;
-    for(const k of G.karts){if(k===s.from&&s.t>2.2)continue;if(Math.abs(k.z-s.z)<KL&&Math.abs(k.x-s.x)<0.32&&k.h<400){spinOut(k,'SNOWBALLED!');s.t=0;}}}
-  G.shots=G.shots.filter(s=>s.t>0);G.patches.forEach(p=>{p.t-=dt;p.age+=dt;});G.patches=G.patches.filter(p=>p.t>0);G.clouds.forEach(c=>c.t-=dt);G.clouds=G.clouds.filter(c=>c.t>0);
+  updShots(dt);G.shots=G.shots.filter(s=>s.t>0);
+  G.mines.forEach(m=>{m.t-=dt;m.age+=dt;});G.mines=G.mines.filter(m=>m.t>0);G.booms.forEach(b=>b.t-=dt);G.booms=G.booms.filter(b=>b.t>0);G.patches.forEach(p=>{p.t-=dt;p.age+=dt;});G.patches=G.patches.filter(p=>p.t>0);G.clouds.forEach(c=>c.t-=dt);G.clouds=G.clouds.filter(c=>c.t>0);
   TK.boxes.forEach(b=>{if(b.t>0)b.t-=dt;});TK.carrots.forEach(c=>{if(c.t>0)c.t-=dt;});
   if(G.roulette>0)G.roulette-=dt;
   // the mountains slide across the sky as the road bends
@@ -1154,17 +1409,18 @@ function update(dt){
 function finishRun(quit){
   if(G.phase==='done')return;
   const p=G.myPlace||placeOf(G.me),ps=places(),pts=[15,12,10,8,6,4,2,1][p-1]||0;
+  const cashWon=quit?0:G.cash+G.carrotsGot*10,crWon=quit?0:([600,450,350,250,180,120,80,50][p-1]||0)+G.komGot*200;GAR.cash+=cashWon;GAR.cr+=crWon;saveGar();
   const result={type:'kart:result',crew:G.crew,track:G.tr.id,place:p,points:pts,time:Math.round(G.time*10)/10,bestLap:0,summits:G.komGot,carrots:G.carrotsGot,quit:!!quit,
-    shopPoints:G.carrotsGot+Math.max(0,9-p)*2+G.komGot*3,order:ps.map(k=>k.me?'YOU':k.name)};
+    shopPoints:G.carrotsGot+Math.max(0,9-p)*2+G.komGot*3,wrecks:G.wrecks,cash:cashWon,credits:crWon,snowcat:sel.cat,order:ps.map(k=>k.me?'YOU':k.name)};
   const b=bests();if(!quit&&(!b[G.tr.id]||p<parseInt(b[G.tr.id]))){b[G.tr.id]=ord(p);ls.set('kart-best',JSON.stringify(b));}
   G.result=result;G.phase='done';
   setMode('results');AudioK.setSong(p<=3?'house':'map');AudioK.setHype(false);
   const row=(a,v,cls='')=>`<div class="k ${cls}">${a}</div><div class="v ${cls}">${v}</div>`;
-  $('tally').innerHTML=ps.map((k,i)=>row(`${ord(i+1)} ${k.me?'YOU ('+CREW_BY[G.crew].name+' IN JAK)':k.name}`,k.done?k.fin.toFixed(1)+'s':'')).join('')+
-    row(`King of the Mountain (${G.TK.summits.length} ${G.TK.summits.length>1?'summits':'summit'})`,G.komGot)+row('Carrots grabbed',G.carrotsGot)+row(`FINISHED ${ord(p)}`,`${pts} PTS`,'tot');
+  $('tally').innerHTML=ps.map((k,i)=>row(`${ord(i+1)} ${k.me?'YOU ('+CREW_BY[G.crew].name+' IN '+CATS[sel.cat].name+')':k.name}`,k.done?k.fin.toFixed(1)+'s':'')).join('')+
+    row(`King of the Mountain (${G.TK.summits.length} ${G.TK.summits.length>1?'summits':'summit'})`,G.komGot)+row('Carrots grabbed',G.carrotsGot)+row('Rivals wrecked',G.wrecks)+row('Cash (wrecks + carrots)','$'+cashWon)+row('Credits (place + summits)',crWon)+row(`FINISHED ${ord(p)}`,`${pts} PTS`,'tot');
   const rb=$('resBtns');rb.innerHTML='';
-  if(EMBED)rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));
-  else{rb.appendChild(mkBtn('start','RACE AGAIN',()=>startRun()));rb.appendChild(mkBtn('start quiet','CHANGE TRACK',toMenu));}
+  if(EMBED){rb.appendChild(mkBtn('start','RACE AGAIN',()=>startRun()));rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));rb.appendChild(mkBtn('start quiet','GARAGE',openGarage));}
+  else{rb.appendChild(mkBtn('start','RACE AGAIN',()=>startRun()));rb.appendChild(mkBtn('start quiet','GARAGE',openGarage));rb.appendChild(mkBtn('start quiet','CHANGE TRACK',toMenu));}
   try{if(typeof SnowcatGP.onFinish==='function')SnowcatGP.onFinish(result);}catch(e){}
   try{if(window.parent&&window.parent!==window)window.parent.postMessage(result,'*');}catch(e){}
 }
@@ -1208,11 +1464,22 @@ function drawSegSprites(s,p1,p2,f,objs,n){const sc=p1.s*W/2;
   const list=objs[s.i];if(!list)return;
   list.sort((a,b)=>b.z-a.z);
   for(const o of list){const q=clamp(o.z/SEG-s.i,0,1),x0=p1.x+(p2.x-p1.x)*q,y0=p1.y+(p2.y-p1.y)*q,w0=p1.w+(p2.w-p1.w)*q,sc2=(p1.s+(p2.s-p1.s)*q)*W/2,x=x0+o.x*w0;
-    if(o.kind==='box'){const bob=Math.sin(T/200+o.z)*40;stand(boxSprite(Math.floor(T/150)%4),x,y0-(260+bob)*sc2,380,420,sc2,0);}
+    if(o.kind==='box'){const bob=Math.sin(T/200+o.z)*40;stand(crateSprite(Math.floor(T/300)%2),x,y0-(260+bob)*sc2,380,420,sc2,0);}
     else if(o.kind==='carrot')stand(carrotSprite(),x,y0-120*sc2,260,430,sc2,0);
     else if(o.kind==='patch'){const w=Math.max(2,330*sc2),h=Math.max(1,w*0.22);ctx.fillStyle='#bfe9ff';ctx.beginPath();ctx.ellipse(x,y0,w,h,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(x-w*0.4,y0-1,w*0.5,1);}
     else if(o.kind==='cloud'){const c=o.o,rr=Math.max(1,260*sc2*(1+(2.2-c.t)*0.3));ctx.globalAlpha=Math.min(0.8,c.t);ctx.fillStyle='#8fc23a';ctx.beginPath();ctx.arc(x,y0-rr,rr,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8ea6a';ctx.beginPath();ctx.arc(x-rr*0.3,y0-rr*1.3,rr*0.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    else if(o.kind==='shot'){const rr=Math.max(1,110*sc2);ctx.fillStyle=PAL.K;ctx.beginPath();ctx.arc(x,y0-rr*3,rr+1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y0-rr*3,rr,0,Math.PI*2);ctx.fill();}
+    else if(o.kind==='shot'){const sh=o.o,rr=Math.max(1,120*sc2);
+      if(sh&&sh.kind==='disc'){const yy=y0-rr*2.2;ctx.fillStyle=PAL.K;ctx.beginPath();ctx.ellipse(x,yy,rr*1.6+1,rr*0.65+1,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2a2a34';ctx.beginPath();ctx.ellipse(x,yy,rr*1.6,rr*0.65,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=Math.floor(T/60)%2?'#ffd23f':'#ff4fd8';ctx.beginPath();ctx.ellipse(x,yy,rr*0.6,rr*0.26,0,0,Math.PI*2);ctx.fill();}
+      else if(sh&&sh.kind==='rocket'){const yy=y0-rr*3;R(x-rr*0.6,yy-rr*1.8,rr*1.2,rr*2.2,PAL.O);R(x-rr*0.6,yy-rr*2.4,rr*1.2,rr*0.7,'#3ad06a');R(x-rr*0.45,yy+rr*0.4,rr*0.9,rr*(0.7+Math.random()*0.9),Math.floor(T/50)%2?'#ffd23f':'#ff3b3b');}
+      else if(sh&&sh.kind==='mortar'){ctx.globalAlpha=0.35;ctx.fillStyle='#140b22';ctx.beginPath();ctx.ellipse(x,y0,rr*1.3,rr*0.4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+        const yy=y0-(sh.h||0)*sc2-rr*1.3;ctx.fillStyle=PAL.K;ctx.beginPath();ctx.arc(x,yy,rr*1.4+1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#eef3ff';ctx.beginPath();ctx.arc(x,yy,rr*1.4,0,Math.PI*2);ctx.fill();R(x-rr*0.6,yy-rr*0.7,Math.max(1,rr*0.5),Math.max(1,rr*0.4),'#ffffff');}
+      else{ctx.fillStyle=PAL.K;ctx.beginPath();ctx.arc(x,y0-rr*3,rr+1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y0-rr*3,rr,0,Math.PI*2);ctx.fill();}}
+    else if(o.kind==='mine'){const rr=Math.max(1,150*sc2);ctx.fillStyle=PAL.K;ctx.beginPath();ctx.ellipse(x,y0,rr*1.25,rr*0.5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4a4a58';ctx.beginPath();ctx.ellipse(x,y0-1,rr,rr*0.38,0,0,Math.PI*2);ctx.fill();
+      if(Math.floor(T/250)%2)R(x-Math.max(1,rr*0.2),y0-rr*0.55,Math.max(1,rr*0.4),Math.max(1,rr*0.3),'#ff3b3b');}
+    else if(o.kind==='boom'){const b=o.o,u=1-b.t/b.d,rr=Math.max(2,(b.big?760:440)*sc2*(0.4+u));ctx.globalAlpha=Math.max(0,1-u);
+      ctx.fillStyle='#ff5c00';ctx.beginPath();ctx.arc(x,y0-rr*0.8,rr,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(x,y0-rr*0.8,rr*0.6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y0-rr*0.8,rr*0.25,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
     else if(o.kind==='kart')drawKart(o.o,x,y0,sc2);}
 }
 function drawKart(k,x,y0,sc){const w=KW*sc,h=w*44/48;if(w<2||x+w<0||x-w>W)return;
@@ -1220,11 +1487,15 @@ function drawKart(k,x,y0,sc){const w=KW*sc,h=w*44/48;if(w<2||x+w<0||x-w>W)return
   const img=kartSprite(k.rid,k.driver,lean,Math.floor(k.z/120)%2+(k.spd>200?Math.floor(T/80)%2:0)),y=y0-k.h*sc;
   ctx.globalAlpha=k.h>0?0.18:0.3;ctx.fillStyle='#140b22';ctx.beginPath();ctx.ellipse(x,y0,w*0.46,Math.max(1,h*0.1),0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const bob=k.spd>300&&!k.air?Math.round(Math.sin(T/60+k.z)*0.6*w/42):0;
-  ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h+bob),Math.round(w),Math.round(h));
+  if(k.wreck>0)ctx.globalAlpha=Math.floor(T/80)%2?0.4:1;
+  ctx.drawImage(img,Math.round(x-w/2),Math.round(y-h+bob),Math.round(w),Math.round(h));ctx.globalAlpha=1;
+  if(k.wreck>0)for(let q=0;q<4;q++){const ph=((T/600)+q*0.25)%1,rr=Math.max(1,w*(0.12+ph*0.2));ctx.globalAlpha=0.6*(1-ph);ctx.fillStyle=q%2?'#3a3a48':'#5a5a68';ctx.beginPath();ctx.arc(x+(q-1.5)*w*0.15,y-h*(0.7+ph*0.9),rr,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  else if(k.shield==='dark'&&Math.floor(T/120)%2)R(Math.round(x-w*0.3),Math.round(y-h*0.35),Math.max(1,w*0.6),Math.max(1,h*0.06),'#ff3b3b');
   k.scr={x,y:y-h*0.6};
   if(k.star>0){ctx.globalAlpha=0.5;ctx.fillStyle=hsl(T*0.6);ctx.fillRect(Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));ctx.globalAlpha=1;for(let q=0;q<4;q++){const a=T/120+q*1.57;R(x+Math.cos(a)*w*0.6,y-h*0.5+Math.sin(a)*h*0.4,2,2,'#ffffff');}}
   if(k.boost>0&&k.spd>1500){for(let q=0;q<3;q++)R(x-w*0.2+q*w*0.2,y-h*0.15+((T/40+q)%3),Math.max(1,w/24),Math.max(1,w/16),q%2?'#ffd23f':'#ff5c00');}
-  if(!k.me&&w>16&&k.z>G.me.z)txt(k.name.split(' ').pop(),x,y-h-10,'#ffffff',6,'center');}
+  if(!k.me&&w>16&&k.z>G.me.z){txt(k.boss?'BOSS':k.name.split(' ').pop(),x,y-h-10,k.boss?'#ff3b3b':'#ffffff',6,'center');
+    if(!k.boss&&w>22)for(let q=0;q<k.armMax;q++)R(Math.round(x-k.armMax*3+q*6),Math.round(y-h-3),5,2,q<k.arm?'#ff3b3b':'#2a1a3a');}}
 function drawRoad(){
   const TK=G.TK,me=G.me,camZ=me.z-PZ,ry=roadY(TK,me.z),camY=ry+CAMH+me.h*0.5,camX=me.x*RW;
   drawSky(clamp(ry/(TK.maxY||1),0,1));
@@ -1232,7 +1503,7 @@ function drawRoad(){
   const objs={},add=(z,kind,x,o)=>{const i=Math.floor(z/SEG);(objs[i]||(objs[i]=[])).push({z,kind,x,o});};
   for(const k of G.karts){k.scr=null;if(!k.me)add(k.z,'kart',k.x,k);}
   TK.boxes.forEach(b=>{if(b.t<=0)add(b.z,'box',b.x);});TK.carrots.forEach(c=>{if(c.t<=0)add(c.z,'carrot',c.x);});
-  G.patches.forEach(p=>add(p.z,'patch',p.x));G.clouds.forEach(c=>add(c.z,'cloud',c.x,c));G.shots.forEach(s=>{if(!s.laser)add(s.z,'shot',s.x);});
+  G.patches.forEach(p=>add(p.z,'patch',p.x));G.clouds.forEach(c=>add(c.z,'cloud',c.x,c));G.shots.forEach(s=>{if(!s.laser)add(s.z,'shot',s.x,s);});G.mines.forEach(m=>add(m.z,'mine',m.x,m));G.booms.forEach(b=>add(b.z,'boom',b.x,b));
   // project front to back (bends add up as we go), then paint back to front so near hills cover what's behind them
   const base=segAt(TK,camZ),bp=camZ/SEG-base.i,P=[];let x=0,dx=-(base.curve*bp);
   for(let n=0;n<DRAW;n++){const s=TK.S[base.i+n];if(!s)break;
@@ -1262,24 +1533,44 @@ function drawProfile(TK,x,y,w,h,col,dots){const pr=TK.prof,n=pr.length-1;
   G.karts.slice().sort((a,b)=>a.me-b.me).forEach(k=>{const u=clamp((k.z-TK.startZ)/TK.len,0,1),px=x+Math.round(u*(w-1)),py=y+h-Math.round(pr[Math.round(u*n)]*(h-4));
     R(px-1,py-2,k.me?4:3,k.me?4:3,k.me?'#ff5c00':RACERS[k.rid].col);});}
 function drawHUD(){
-  const m=G.me,p=G.phase==='finish'?G.myPlace:placeOf(m),TK=G.TK;
-  // item box
-  R(4,4,26,26,PAL.K);R(5,5,24,24,'#2a1a48');R(6,6,22,22,'#140b22');
-  if(G.roulette>0){const ks=Object.keys(ITEMS);itemIcon(ks[Math.floor(T/70)%ks.length],7,7);}else if(m.item)itemIcon(m.item,7,7);
-  if(m.item&&G.roulette<=0)txt(ITEMS[m.item].name,34,10,ITEMS[m.item].col,6,'left');
-  R(34,20,3,2,PAL.N);R(33,22,5,6,PAL.O);txt(String(m.carrots),40,21,'#ff9a4d',8);
+  const m=G.me,p=G.phase==='finish'?G.myPlace:placeOf(m),TK=G.TK,K=PAL.K;
+  // down the left, the way Battle Cars does it: armor and the shield light, speed, the gap to the boss, the three weapons
+  R(3,3,62,98,'rgba(13,7,24,0.74)');R(3,3,62,1,'#3b2a63');
+  txt('ARMOR',6,6,'#a596c4',6,'left');
+  const ac=m.wreck>0?'#3a2a3a':m.turboOff>0?'#7a7a88':m.shield==='dark'?'#8a1a1a':'#ff3b3b',segW=Math.max(2,Math.floor(57/m.armMax)-1);
+  for(let q=0;q<m.armMax;q++)R(6+q*(segW+1),14,segW,5,q<m.arm?ac:'#2a1a3a');
+  txt(String(Math.round(m.spd/VMAX*62)),6,22,'#ffffff',8,'left');txt('MPH',34,24,'#a596c4',6,'left');
+  if(m.turboOff>0)txt('TURBO OFF',6,32,Math.floor(T/200)%2?'#ff3b3b':'#7a7a88',6,'left');else txt('TURBO',6,32,'#3ad06a',6,'left');
+  if(G.boss){const gap=Math.round((m.z-G.boss.z)/30);txt((gap>=0?'+':'')+gap,62,32,gap>=0?'#3ad06a':'#ff6b6b',6,'right');}
+  WEAP.forEach((w,q)=>{const y=42+q*14,on=q===m.ws,ch=m.w[q];R(5,y,58,12,on?PAL.Y:K);R(6,y+1,56,10,'#140b22');weapIcon(w.id,8,y+2);
+    R(22,y+8,38,2,'#2a1a3a');R(22,y+8,Math.round(38*ch),2,ch>=1?w.col:'#5a4a7a');txt(w.short,22,y+1,ch>=1?'#ffffff':'#7a6a9a',6,'left');});
+  const jr=m.jumpCD>0?clamp(1-m.jumpCD/jumpCDMe(),0,1):1;txt('JUMP',6,85,jr>=1?'#3ad06a':'#7a6a9a',6,'left');R(32,87,30,3,'#2a1a3a');R(32,87,Math.round(30*jr),3,'#3ad06a');
+  txt('$'+G.cash,6,93,'#ffd23f',6,'left');
   // time, where you're headed, and how high you are
   txt(G.time.toFixed(1),W-4,5,'#ffffff',8,'right');
   const ns=TK.summits.length,goal=m.done?'BASE':m.nextSum<ns?(ns>1?`SUMMIT ${m.nextSum+1}/${ns}`:'SUMMIT'):'TO THE BASE';
   txt(goal,W-4,16,m.nextSum<ns?'#c58cff':'#5fe8ff',6,'right');
   const ft=Math.round(G.tr.baseFt+roadY(TK,m.z)*TK.ftPer);txt(ft.toLocaleString('en-US')+' FT',W-4,25,'#a596c4',6,'right');
+  R(34,H-62,3,2,PAL.N);R(33,H-60,5,6,PAL.O);txt(String(m.carrots),40,H-61,'#ff9a4d',8);
   if(G.phase!=='count')txt(ord(p),8,H-30,p===1?PAL.Y:p<=3?'#ffffff':'#ff9a4d',16,'left');
-  // the mountain profile with everyone on it
   R(W-92,H-40,88,34,'rgba(20,11,34,0.6)');drawProfile(TK,W-88,H-37,80,28,G.tr.kind==='snow'?'#5a6a98':G.tr.mtn[0],true);
-  places().slice(0,4).forEach((k,i)=>{txt(`${i+1} ${k.me?'YOU':k.name.split(' ').pop()}`,4,40+i*10,k.me?PAL.O:'#ffffff',6,'left');});
+  places().slice(0,4).forEach((k,i)=>{txt(`${i+1} ${k.me?'YOU':k.boss?'BOSS':k.name.split(' ').pop()}`,W-4,36+i*9,k.me?PAL.O:k.boss?'#ff6b6b':'#ffffff',6,'right');});
 }
+function wrapText(s,n){const out=[];let line='';for(const w of s.split(' ')){if((line+' '+w).trim().length>n){out.push(line.trim());line=w;}else line+=' '+w;}if(line.trim())out.push(line.trim());return out;}
+// before the race: the track boss on a turntable with a taunt, like the boss intros in Battle Cars
+function drawIntro(){const b=G.boss,r=RACERS[b.rid],u=1-G.introT/3.6;
+  R(0,0,W,H,'#05040c');stars(T,50);
+  txt('TRACK BOSS',128,8,'#ff3b3b',8,'center');txt(G.tr.name,128,20,'#a596c4',6,'center');
+  ctx.globalAlpha=0.18;ctx.fillStyle=r.col;ctx.beginPath();ctx.moveTo(110,30);ctx.lineTo(146,30);ctx.lineTo(196,128);ctx.lineTo(60,128);ctx.fill();ctx.globalAlpha=1;
+  drawTurntable(128,104,catParts(b.rid),T/650,1.55);
+  txt(r.name,128,132,r.col,16,'center');
+  const s=BOSS_TAUNT[b.rid]||'',n=Math.floor(clamp((u-0.12)*2.2,0,1)*s.length),lines=wrapText(s.slice(0,n),30);
+  lines.forEach((l,i)=>txt(l,128,156+i*11,'#ffffff',8,'center'));
+  txt("SHOTS SLOW A BOSS. BOSSES CAN'T BE WRECKED.",128,192,'#a596c4',6,'center');
+  if(Math.floor(T/400)%2)txt(coarse?'TAP FIRE TO SKIP':'SPACE TO SKIP',128,208,PAL.Y,6,'center');}
 function drawGame(){
   ctx.save();if(G.shake>0&&!reduceMotion)ctx.translate(Math.round((Math.random()-0.5)*4),Math.round((Math.random()-0.5)*3));
+  if(G.phase==='intro'){ctx.restore();drawIntro();return;}
   drawRoad();ctx.restore();
   drawHUD();
   if(G.phase==='count'){const n=Math.ceil(G.countT);for(let i=0;i<3;i++){R(W/2-30+i*22,40,16,16,PAL.K);R(W/2-29+i*22,41,14,14,(3-i)>=n&&n<=3?'#ff3b5c':'#3a2a3a');}}
@@ -1288,35 +1579,38 @@ function drawGame(){
   if(paused)R(0,0,W,H,'rgba(13,7,24,0.35)');
 }
 const PORT_X0=14,PORT_Y=70,MENU_TK={};
+function statPips(label,v,x,y,col){txt(label,x,y,'#a596c4',6,'left');for(let q=0;q<5;q++)R(x+36+q*6,y,5,5,q<v?col:'#2a1a48');}
+function drawGarageScene(title){const c=CATS[sel.cat],pc=PAINTS[sel.paint];
+  // a plain garage floor with a spotlight on the turntable, the way Battle Cars shows off its cars
+  R(0,0,W,H,'#0d0718');for(let y=0;y<H;y+=4)R(0,y,W,1,'#120a20');
+  ctx.globalAlpha=0.16;ctx.fillStyle='#fff6c8';ctx.beginPath();ctx.moveTo(110,0);ctx.lineTo(146,0);ctx.lineTo(196,140);ctx.lineTo(60,140);ctx.fill();ctx.globalAlpha=1;
+  txt('SNOWCAT GP',128,5,PAL.O,16,'center');txt(title,128,25,'#ff3b3b',8,'center');
+  drawTurntable(128,108,catParts(sel.cat,pc),T/900,1.55);
+  txt(c.name,128,134,pc[0],16,'center');txt(c.sub,128,152,'#a596c4',6,'center');
+  statPips('SPEED',c.spd+Math.floor(lv('engine')/2),6,44,'#ffd23f');statPips('TURBO',c.trb+Math.floor(lv('turbo')/2),6,54,'#ff5c00');statPips('ARMOR',c.arm+Math.floor(lv('armor')/2),6,64,'#ff3b3b');statPips('GRIP',c.grp+Math.floor(lv('tires')/2),6,74,'#5fe8ff');
+  WEAP.forEach((w,q)=>{weapIcon(w.id,6,88+q*10);txt('LV '+(lv(w.id)+1),22,89+q*10,w.col,6,'left');});}
 function drawMenu(){
-  const t=TRACK_BY[sel.track];
-  sky(t.sky[0],t.sky[1]);if(t.kind==='moon')stars(T,60);mountains(150,70,t.mtn[0],t.mtn[1],1.3);mountains(168,44,mix(t.mtn[0],'#140b22',0.3),t.mtn[1],2.1);
-  R(0,168,W,H-168,COLS[t.kind].g1);R(0,180,W,26,COLS[t.kind].r1);for(let x=0;x<W;x+=16){R(x+((T*0.2)|0)%16,180,8,2,COLS[t.kind].e1);R(x+((T*0.2)|0)%16,204,8,2,COLS[t.kind].e1);}
-  txt('SNOWCAT GP',128,14,PAL.O,16,'center');txt('A LEGEND OF JAK MINI GAME',128,38,'#a596c4',8,'center');
-  CREW.forEach((c,i)=>{const x=PORT_X0+i*60,on=c.id===sel.crew;
-    if(on){R(x-4,PORT_Y-4,56,56,Math.floor(T/300)%2?PAL.Y:PAL.O);}else R(x-2,PORT_Y-2,52,52,PAL.K);
-    drawPortrait(x,PORT_Y,2,c.port);});
-  const c=CREW_BY[sel.crew];
-  R(8,126,240,40,'rgba(20,11,34,0.78)');
-  txt(c.name+' DRIVES JAK',14,131,PAL.Y,8,'left');txt(trackName(t),14,143,'#a596c4',6,'left');const ns=t.legs.filter(l=>l.summit).length;txt(`${ns} ${t.kind==='sand'?'DUNE':'SUMMIT'}${ns>1?'S':''}, THEN THE BASE`,14,154,'#5fe8ff',6,'left');
-  // the course as a mountain: lodge on the left, the summits, back down on the right
-  const TK=MENU_TK[t.id]||(MENU_TK[t.id]=buildCourse(t));drawProfile(TK,176,130,68,32,t.kind==='snow'?'#5a6a98':t.mtn[0],false);
-  ['scorp','yeti','alien','jester'].forEach((rid,i)=>{const img=kartSprite(rid,rid,0,Math.floor(T/120)%2);ctx.drawImage(img,10+i*44+Math.round(Math.sin(T/400+i)*4),170);});
-  const img=kartSprite('jak',sel.crew,0,Math.floor(T/100)%2);ctx.drawImage(img,190,166,58,53);
-  if(Math.floor(T/500)%2)txt(coarse?'TAP RACE BELOW':'PRESS ENTER TO RACE',128,212,'#140b22',8,'center','#ffffff');
-}
+  const t=TRACK_BY[sel.track];drawGarageScene('BATTLE SNOWCATS');
+  const cr=CREW_BY[sel.crew];R(W-58,40,52,52,PAL.K);drawPortrait(W-56,42,2,cr.port);txt('DRIVER',W-32,95,'#a596c4',6,'center');txt(cr.name,W-32,104,PAL.Y,6,'center');
+  R(6,162,244,36,'rgba(42,26,72,0.85)');txt(trackName(t),12,167,PAL.Y,8,'left');
+  const ns=t.legs.filter(l=>l.summit).length;txt(`${ns} ${t.kind==='sand'?'DUNE':'SUMMIT'}${ns>1?'S':''}, THEN THE BASE`,12,179,'#5fe8ff',6,'left');
+  txt('BOSS: '+RACERS[bossOf(t)].name,12,189,'#ff6b6b',6,'left');
+  const TK=MENU_TK[t.id]||(MENU_TK[t.id]=buildCourse(t));drawProfile(TK,178,165,66,30,t.kind==='snow'?'#5a6a98':t.mtn[0],false);
+  if(Math.floor(T/500)%2)txt(coarse?'TAP RACE BELOW':'ENTER RACES / ARROWS PICK',128,210,'#ffffff',8,'center');}
+function drawGarage(){drawGarageScene('GARAGE');txt('$'+GAR.cash,W-8,46,'#ffd23f',8,'right');txt(GAR.cr+' CR',W-8,60,'#5fe8ff',8,'right');
+  if(Math.floor(T/500)%2)txt('UPGRADES WORK ON EVERY SNOWCAT',128,168,'#ffffff',6,'center');}
 function drawResults(){drawGame();const r=G.result;if(!r)return;
   R(0,22,W,62,'rgba(13,7,24,0.82)');txt(r.place===1?'WINNER!':'FINISHED',128,28,r.place===1?PAL.Y:'#ffffff',8,'center');txt(ord(r.place),128,42,'#fff',16,'center');txt(`${r.points} POINTS`,128,64,'#5fe8ff',8,'center');}
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-(last||now))/1000));last=now;
   try{update(dt);ctx.imageSmoothingEnabled=false;
-    if(mode==='menu')drawMenu();else if(mode==='results')drawResults();else if(G)drawGame();
+    if(mode==='menu')drawMenu();else if(mode==='garage')drawGarage();else if(mode==='results')drawResults();else if(G)drawGame();
   }catch(e){console.error(e);window.__err=(window.__err||0)+1;window.__lastErr=String(e&&e.stack||e);}
   requestAnimationFrame(frame);
 }
 const SnowcatGP=window.SnowcatGP={
-  version:'0.2',crew:CREW.map(c=>c.id),tracks:TRACKS.map(t=>t.id),_auto:false,
-  start(opts={}){startRun(opts);},   // {crew, track:'snow'|'crown'|'dunes'|'moon'}
+  version:'0.3',crew:CREW.map(c=>c.id),tracks:TRACKS.map(t=>t.id),_auto:false,
+  start(opts={}){startRun(opts);},   // {crew, track: a tour stop id like 'bigsky', or 'dunes' or 'moon'}
   onFinish:null,onExit:null,
   _state:()=>G,_step:dt=>update(dt),_item:()=>doItem(),_keys:keys
 };

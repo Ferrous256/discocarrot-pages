@@ -24,7 +24,7 @@ button{touch-action:manipulation}
 .btns{display:flex;gap:6px;flex-wrap:nowrap}
 .chip{font-family:var(--font-pixel);font-size:7px;letter-spacing:.06em;background:var(--panel);color:var(--ink);border:2px solid var(--panel-edge);padding:6px 8px;cursor:pointer}
 .chip:hover{border-color:var(--cyan)}
-.chip.on{border-color:var(--gold);color:var(--gold)}
+.chip.on{border-color:var(--gold);color:var(--gold)}.tourrows{display:grid;gap:4px}.tst{font-family:var(--font-pixel);font-size:6px;color:var(--pink);letter-spacing:.08em;margin-top:3px}.chip.nt{border-color:#4a5ac8;background:#0d1238}.chip.nt.on{border-color:var(--gold)}.tnext{color:var(--cyan)}
 .chip:focus-visible,.start:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .screen{position:relative;flex:none;background:#000;max-width:100%;margin-block:auto}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
@@ -775,8 +775,96 @@ const VENUES={apres:{label:'APRES SET',title:'APRES SET AT THE SKI BASE',blurb:'
   beach:{label:'BEACH GIG',title:'BEACH GIG AT HUNTINGTON',blurb:'Jak parks on the sand by the pier: surfers, sun hats and seagulls.'},
   underwater:{label:'DEEP SEA GIG',title:'DEEP SEA GIG ON THE OCEAN FLOOR',blurb:'Jak sealed up on the sea floor: divers and mermaids dance in the glow.'},
   space:{label:'SPACE GIG',title:'SPACE GIG ON THE MOTHERSHIP',blurb:'Jak parks on the alien mothership: aliens and astronauts on the floor, lasers out into the stars.'}};
+
+// ---------- the tour: every level here is a stop on The Legend of Jak tour ----------
+// Played from inside the main game, a level only opens once Jak has reached its stop. The main game passes the stops
+// reached so far as ?tour=marshall.snowbowl... and the stop Jak is parked at as ?at=. Played on its own, or from the
+// developer menu, there is no list and every stop is open.
+const TOUR_STATES=["MONTANA", "WYOMING", "COLORADO", "UTAH", "IDAHO", "WASHINGTON", "OREGON", "CALIFORNIA", "THE PACIFIC", "HAWAII", "LOW EARTH ORBIT", "THE MOON", "MARS", "THE ASTEROID BELT", "JUPITER", "SATURN", "URANUS", "NEPTUNE", "PLUTO", "THE RECORD CLOUD", "THE MOTHERSHIP", "NEVADA"];
+const TOUR_STOPS=[
+ ["marshall", "MARSHALL", 0, "disco", "ski", 1, "Missoula's home hill, under the night-skiing lights.", "MARSHALL SUMMIT"],
+ ["missoula", "DOWNTOWN", 0, "garage", "city", 0, "", ""],
+ ["snowbowl", "SNOWBOWL", 0, "electro", "ski", 0, "One big steep bowl above Missoula.", "TOP OF GRIZZLY"],
+ ["lookout", "LOOKOUT", 0, "dubstep", "ski", 0, "Buried in powder right on the Idaho-Montana line.", "LOOKOUT SUMMIT"],
+ ["bridger", "BRIDGER", 0, "techno", "ski", 0, "Deer Park to the Ridge, eight lifts deep.", "THE RIDGE"],
+ ["bozeman", "BOZEMAN", 0, "house", "city", 0, "", ""],
+ ["bigsky", "BIG SKY", 0, "peak", "ski", 0, "Lone Peak, Andesite and Moonlight Basin.", "ANDESITE|LONE PEAK|MOONLIGHT"],
+ ["targhee", "TARGHEE", 1, "liquid", "ski", 0, "Deep powder on the snowy west side of the Tetons.", "FRED'S MOUNTAIN"],
+ ["jackson", "JACKSON HOLE", 1, "peak", "ski", 0, "The Tram, Rendezvous Bowl and Corbet's Couloir.", "RENDEZVOUS"],
+ ["snowking", "SNOW KING", 1, "disco", "ski", 1, "Jackson's steep town hill, lit up at night.", "SNOW KING SUMMIT"],
+ ["steamboat", "STEAMBOAT", 2, "house", "ski", 1, "Champagne Powder in the trees on Mt Werner, under the lights.", "MT WERNER"],
+ ["winterpark", "WINTER PARK", 2, "electro", "ski", 0, "Mary Jane's bumps and Parsenn Bowl.", "PARSENN BOWL"],
+ ["abasin", "A-BASIN", 2, "breaks", "ski", 0, "The Legend: Pallavicini and the East Wall.", "EAST WALL"],
+ ["breck", "BRECK", 2, "trance", "ski", 0, "Peak 6 to Peak 10 and the Imperial Express.", "PEAK 6|PEAK 8|PEAK 10"],
+ ["vail", "VAIL", 2, "dnb", "ski", 0, "Miles of wide-open Back Bowls.", "BACK BOWLS"],
+ ["dunes", "SAND DUNES", 2, "dubstep", "sand", 0, "The tallest dunes in North America, under the Sangre de Cristos.", ""],
+ ["sundance", "SUNDANCE", 3, "garage", "ski", 1, "Night laps below Mt Timpanogos.", "BEARCLAW CABIN"],
+ ["snowbird", "SNOWBIRD", 3, "dnb", "ski", 0, "The Tram to Hidden Peak and Mineral Basin.", "HIDDEN PEAK"],
+ ["alta", "ALTA", 3, "breaks", "ski", 0, "Skiers only: the Baldy Chutes and High Rustler.", "MT BALDY"],
+ ["brighton", "BRIGHTON", 3, "trance", "ski", 1, "Big Cottonwood Canyon under the lights.", "MILLICENT"],
+ ["snowbasin", "SNOWBASIN", 3, "house", "ski", 0, "Mount Ogden and the John Paul downhill.", "ALLEN PEAK"],
+ ["sunvalley", "SUN VALLEY", 4, "house", "ski", 0, "Long, fast groomers off Baldy above Ketchum.", "BALD MOUNTAIN"],
+ ["bogus", "BOGUS", 4, "garage", "ski", 1, "Boise's big night-skiing hill on Shafer Butte.", "SHAFER BUTTE"],
+ ["brundage", "BRUNDAGE", 4, "liquid", "ski", 0, "Deep snow high above McCall and Payette Lake.", "BRUNDAGE SUMMIT"],
+ ["schweitzer", "SCHWEITZER", 4, "trance", "ski", 0, "Two huge bowls above Lake Pend Oreille.", "SKY HOUSE"],
+ ["missionridge", "MISSION RIDGE", 5, "electro", "ski", 0, "The sunny side of the Cascades and Bomber Bowl.", "BOMBER BOWL"],
+ ["stevens", "STEVENS", 5, "peak", "ski", 1, "Seventh Heaven on the Cascade crest, lit at night.", "SEVENTH HEAVEN"],
+ ["baker", "MT BAKER", 5, "dnb", "ski", 0, "World-record snow under Mt Shuksan.", "PAN DOME"],
+ ["crystal", "CRYSTAL", 5, "breaks", "ski", 0, "The gondola next to Mt Rainier and the Southback.", "SUMMIT HOUSE"],
+ ["timberline", "TIMBERLINE", 6, "disco", "ski", 0, "The Palmer Snowfield on the shoulder of Mt Hood.", "PALMER"],
+ ["bachelor", "BACHELOR", 6, "techno", "ski", 0, "Ski off a 9,065-foot volcano in any direction.", "BACHELOR SUMMIT"],
+ ["ashland", "ASHLAND", 6, "garage", "ski", 0, "The Bowl, high in the Siskiyous.", "THE BOWL"],
+ ["shasta", "SHASTA", 7, "trance", "ski", 1, "Night skiing under a 14,000-foot volcano.", "COYOTE BUTTE"],
+ ["palisades", "PALISADES", 7, "peak", "ski", 0, "KT-22, Siberia Bowl and Granite Chief.", "KT-22|HIGH CAMP|GRANITE CHIEF"],
+ ["kirkwood", "KIRKWOOD", 7, "breaks", "ski", 0, "The Wall, Chair 10 and deep Sierra snow.", "THIMBLE PEAK"],
+ ["mammoth", "MAMMOTH", 7, "peak", "ski", 0, "Cornice Bowl, Climax and Dave's Run.", "MAMMOTH SUMMIT"],
+ ["bigbear", "BIG BEAR", 7, "house", "ski", 0, "SoCal sunshine and big terrain parks.", "BEAR PEAK"],
+ ["vegas", "VEGAS", 21, "disco", "city", 0, "Parade night on the Las Vegas Strip.", ""],
+ ["mtrose", "MT ROSE", 21, "electro", "ski", 0, "Tahoe's highest base and the Chutes off Slide Mountain.", "SLIDE MOUNTAIN"],
+ ["dust", "THE DUST", 21, "techno", "playa", 0, "The Party in the Dust on the Black Rock playa.", ""],
+ ["huntington", "HUNTINGTON", 8, "breaks", "surf", 0, "Surf City USA, right by the pier.", ""],
+ ["huntington_night", "HB NIGHT", 8, "trance", "surf", 0, "Red tide: every breaking wave glows blue.", ""],
+ ["catalina", "CATALINA", 8, "disco", "surf", 0, "Open-ocean swell out in the Catalina Channel.", ""],
+ ["catalina_night", "CATALINA NIGHT", 8, "liquid", "surf", 0, "Glowing plankton out in the channel after dark.", ""],
+ ["pacific", "PACIFIC", 8, "liquid", "ocean", 0, "The coral reef on the floor of the Pacific.", ""],
+ ["pacific_night", "PACIFIC NIGHT", 8, "garage", "ocean", 0, "", ""],
+ ["titanic", "TITANIC", 8, "techno", "ocean", 0, "", ""],
+ ["kilauea", "KILAUEA", 9, "techno", "lava", 0, "", ""],
+ ["orbit", "ORBIT", 10, "trance", "space", 0, "", ""],
+ ["moon", "THE MOON", 11, "liquid", "moon", 0, "", ""],
+ ["mars", "MARS", 12, "electro", "mars", 0, "", ""],
+ ["asteroids", "ASTEROIDS", 13, "dnb", "space", 0, "", ""],
+ ["jupiter", "JUPITER", 14, "dubstep", "space", 0, "", ""],
+ ["saturn", "SATURN", 15, "trance", "space", 0, "", ""],
+ ["uranus", "URANUS", 16, "liquid", "moon", 0, "", ""],
+ ["neptune", "NEPTUNE", 17, "electro", "space", 0, "", ""],
+ ["pluto", "PLUTO", 18, "house", "moon", 0, "", ""],
+ ["records", "RECORDS", 19, "disco", "space", 0, "", ""],
+ ["mothership", "MOTHERSHIP", 20, "hardtechno", "mars", 0, "The Alien DJ's mothership, big as a city.", ""]
+].map((a,i)=>({id:a[0],label:a[1],state:TOUR_STATES[a[2]],song:a[3],kind:a[4],night:!!a[5],spot:a[6],peak:a[7],i}));
+const TOUR_BY=Object.fromEntries(TOUR_STOPS.map(s=>[s.id,s]));
+const TOUR=(()=>{const q=new URLSearchParams(location.search),l=q.get('tour');return {open:l==null?null:new Set(l.split('.').filter(Boolean)),at:q.get('at')||''};})();
+function tourOpen(id){return !TOUR.open||TOUR.open.has(id);}
+// how far along the tour a stop is, 0 at the first stop of its kind and 1 at the last (sets the difficulty)
+function tourTier(id,kind){const L=TOUR_STOPS.filter(s=>s.kind===kind),k=L.findIndex(s=>s.id===id);return L.length>1&&k>=0?k/(L.length-1):0;}
+// which level to show first: the first of these that is open, otherwise the furthest stop reached (or the first one, played on its own)
+function tourPick(list,prefer,isOpen){for(const id of prefer){const l=list.find(x=>x.id===id);if(l&&isOpen(l))return l.id;}const o=list.filter(isOpen);return ((TOUR.open?o[o.length-1]:o[0])||list[0]).id;}
+// the level chips, laid out state by state the way the tour runs. Locked levels stay hidden.
+function tourChips(el,list,o){el.innerHTML='';el.classList.add('tourrows');let cur=null,row=null;
+  for(const l of list){if(!o.isOpen(l))continue;const st=o.stateOf(l);if(st!==cur){cur=st;if(st){const h=document.createElement('div');h.className='tst';h.textContent=st;el.appendChild(h);}row=document.createElement('div');row.className='row';el.appendChild(row);}
+    const b=mkBtn('chip'+(l.id===o.sel?' on':'')+(o.nightOf&&o.nightOf(l)?' nt':''),o.labelOf(l),()=>o.pick(l));row.appendChild(b);}}
+// a line under the picker about what opens next on the tour
+function tourNextLine(list,isOpen,what){if(!TOUR.open)return '';const n=list.find(l=>!isOpen(l));return n?` <span class="tnext">More ${what} open as Jak tours. Next: <b>${n.stopLabel||n.name}</b>.</span>`:'';}
+// each gig is at a stop on the tour and opens once Jak has reached it: the ski base from the start (where Sessions
+// unlocks), then the Sand Dunes, Huntington Beach, the Pacific sea floor and the alien mothership
+const VENUE_STOP={apres:'marshall',night:'marshall',desert:'dunes',beach:'huntington',underwater:'pacific',space:'mothership'};
+function venueOpen(v){return tourOpen(VENUE_STOP[v]);}
+// played at a ski area, the ski base gigs take that mountain's name
+const AT_SKI=TOUR_BY[TOUR.at]&&TOUR_BY[TOUR.at].kind==='ski'?TOUR_BY[TOUR.at]:null;
+if(AT_SKI){VENUES.apres.title='APRES SET AT '+AT_SKI.label;VENUES.night.title='NIGHT GIG AT '+AT_SKI.label;}
 const pv=params.get('venue');
 let venueSel=VENUES[pv]?pv:params.get('night')!=null?(params.get('night')==='1'?'night':'apres'):(VENUES[ls.get('sessions-venue')]?ls.get('sessions-venue'):(ls.get('sessions-night')==='1'?'night':'apres'));
+if(!venueOpen(venueSel))venueSel=AT_SKI&&AT_SKI.night?'night':'apres';
 function venue(){return mode==='menu'||!B?venueSel:B.venue;}
 function isSpace(){return venue()==='space';}
 function isSnowy(){const v=venue();return v==='apres'||v==='night';}
@@ -787,9 +875,9 @@ function renderMenu(){
   const cr=$('crewRow');cr.innerHTML='';
   CREW.forEach(c=>cr.appendChild(mkBtn('chip'+(c.id===selCrew?' on':''),c.name,()=>{selCrew=c.id;ls.set('sessions-crew',c.id);renderMenu();})));
   const gr=$('gigRow');gr.innerHTML='';
-  Object.keys(VENUES).forEach(v=>gr.appendChild(mkBtn('chip'+(v===venueSel?' on':''),VENUES[v].label,()=>{venueSel=v;ls.set('sessions-venue',v);ls.set('sessions-night',v==='night'?'1':'0');renderMenu();})));
+  Object.keys(VENUES).filter(venueOpen).forEach(v=>gr.appendChild(mkBtn('chip'+(v===venueSel?' on':''),VENUES[v].label,()=>{venueSel=v;ls.set('sessions-venue',v);ls.set('sessions-night',v==='night'?'1':'0');renderMenu();})));
   const c=CREW_BY[selCrew],b=bests()[bestKey(selCrew,venueSel)],V=VENUES[venueSel];
-  $('menuStatus').innerHTML=`<b>${c.role}</b> ${c.perk.toLowerCase()}.${V.blurb?` <b>${V.label}</b> ${V.blurb}`:''}${b?` Best set: <b>${b}</b>`:''}${augustusJoined()?' <b>AUGUSTUS</b> is on the crew.':' Throw a <b>perfect set</b> (every mix A or better, floor still hot at the end) and someone special might want to join the crew.'}`;
+  $('menuStatus').innerHTML=`<b>${c.role}</b> ${c.perk.toLowerCase()}.${V.blurb?` <b>${V.label}</b> ${V.blurb}`:''}${b?` Best set: <b>${b}</b>`:''}${augustusJoined()?' <b>AUGUSTUS</b> is on the crew.':' Throw a <b>perfect set</b> (every mix A or better, floor still hot at the end) and someone special might want to join the crew.'}${(()=>{if(!TOUR.open)return '';const v=Object.keys(VENUES).find(v=>!venueOpen(v));return v?` <span class="tnext">More gigs open as Jak tours. Next: <b>${VENUES[v].label}</b> at ${TOUR_BY[VENUE_STOP[v]].label}.</span>`:'';})()}`;
 }
 $('goBtn').addEventListener('click',()=>startSet());
 quitBtn.addEventListener('click',()=>{if(mode==='booth'||mode==='intro')endSet(true);});
@@ -1540,7 +1628,7 @@ function showResults(){
   $('tally').innerHTML=(b.perfectSet?row('PERFECT SET','AUGUSTUS, THE TWO FACED JESTER, JOINS THE CREW','tot'):'')+row('Mixes',b.grades.length?b.grades.join(' '):'none')+row('Perfect drops',b.perfects)+
     row('Most people dancing',b.peak)+row('Rank',rank)+row(`SCORE${isBest?' NEW BEST':''}`,score,'tot');
   const rb=$('resBtns');rb.innerHTML='';
-  if(EMBED)rb.appendChild(mkBtn('start','BACK TO JAK',()=>{try{if(typeof Sessions.onExit==='function')Sessions.onExit(result);}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:'sessions:exit',result},'*');}catch(e){}}));
+  if(EMBED){rb.appendChild(mkBtn('start','PLAY AGAIN',()=>startSet()));rb.appendChild(mkBtn('start','BACK TO JAK',()=>{try{if(typeof Sessions.onExit==='function')Sessions.onExit(result);}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:'sessions:exit',result},'*');}catch(e){}}));}
   else{rb.appendChild(mkBtn('start','PLAY AGAIN',()=>startSet()));rb.appendChild(mkBtn('start quiet','CHANGE DJ',()=>{mode='menu';B=null;setUI();}));}
   try{if(typeof Sessions.onFinish==='function')Sessions.onFinish(result);}catch(e){}
   try{if(window.parent&&window.parent!==window)window.parent.postMessage(result,'*');}catch(e){}

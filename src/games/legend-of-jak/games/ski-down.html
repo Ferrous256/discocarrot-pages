@@ -26,7 +26,7 @@ button,.chip,.start{touch-action:manipulation}
 .chip{font-family:var(--font-pixel);font-size:8px;letter-spacing:.06em;background:var(--panel);color:var(--ink);border:2px solid var(--panel-edge);padding:9px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
 .chip:hover{border-color:var(--cyan)}
 .chip:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-.chip.on{border-color:var(--gold);color:var(--gold)}
+.chip.on{border-color:var(--gold);color:var(--gold)}.tourrows{display:grid;gap:4px}.tst{font-family:var(--font-pixel);font-size:6px;color:var(--pink);letter-spacing:.08em;margin-top:3px}.chip.nt{border-color:#4a5ac8;background:#0d1238}.chip.nt.on{border-color:var(--gold)}.tnext{color:var(--cyan)}
 .chip:focus-visible,.start:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .screen{position:relative;width:min(100%, calc((100dvh - 240px) * 1.1428));min-width:min(100%,280px);aspect-ratio:256/224;max-width:100%;margin:0 auto;background:#000;border:4px solid var(--panel-edge);box-shadow:0 0 0 4px #000,0 0 40px rgba(255,92,0,.25);box-sizing:border-box}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer}
@@ -110,9 +110,7 @@ body[data-mode="play"] footer{display:none}
       <div class="lbl">SKIS</div>
       <div class="row" id="skiRow"></div>
       <div class="lbl">RUN</div>
-      <div class="row" id="runRow"></div>
-      <div class="lbl">NIGHT RUNS</div>
-      <div class="row" id="nightRow"></div>
+      <div id="runRow"></div>
       <div class="status" id="menuStatus"></div>
       <div class="row" id="stickRow"><span class="lbl">STICK</span></div>
       <div class="row"><button class="start" id="goBtn" type="button">DROP IN</button></div>
@@ -685,18 +683,110 @@ const CREW=[
 const CREW_BY=Object.fromEntries(CREW.map(c=>[c.id,c]));
 
 // runs: each one a loosely inspired mountain, not a copy of a real trail map
-const RUNS=[
- {id:'marshall',name:'MARSHALL MTN',tag:'GREEN',blurb:'Friendly night laps. Learn to carve.',len:6600,cruise:140,tuck:198,dens:0.7,grumps:0.7,jumps:1.0,song:'breaks',par:52,aval:0,danger:'LOW',sky:['#140b3a','#5a2a7a']},
- {id:'bridger',name:'BRIDGER BOWL',tag:'BLUE',blurb:'Steeper, tighter trees, more Grumps.',len:8200,cruise:158,tuck:222,dens:1.05,grumps:1.0,jumps:1.15,song:'dnb',par:58,aval:0.45,danger:'CONSIDERABLE',sky:['#1b3a6a','#8ab8e8']},
- {id:'snowbird',name:'SNOWBIRD',tag:'BLACK',blurb:'Fast, packed and full of big air.',len:9800,cruise:174,tuck:244,dens:1.3,grumps:1.25,jumps:1.45,song:'hardtechno',par:62,aval:0.7,danger:'HIGH',sky:['#2a1030','#ff8a5a']},
- {id:'pillows',name:'SECRET PILLOWS',tag:'BLACK',style:'pillows',blurb:'A hidden line of cliff drops and pillow stacks. Huck it.',len:8400,cruise:150,tuck:212,dens:0.9,grumps:0.3,jumps:0,song:'trance',par:60,aval:0.3,danger:'MODERATE',sky:['#1a2a5a','#9ad0ff']},
- {id:'chutes',name:'THE CHUTES',tag:'DOUBLE BLACK',style:'chutes',blurb:'A narrow couloir between rock walls. Stay in the middle.',len:7600,cruise:164,tuck:226,dens:0.6,grumps:0,jumps:0,song:'peak',par:52,aval:0.6,danger:'HIGH',sky:['#2a2a4a','#c8d8f0']},
- {id:'moguls',name:'MOGUL LAND',tag:'BLACK',style:'moguls',blurb:'Bumps top to bottom. Ski the troughs, not the tops.',len:6400,cruise:134,tuck:190,dens:0.5,grumps:0.5,jumps:0,song:'garage',par:66,aval:0,danger:'LOW',sky:['#1b3a6a','#8ab8e8']},
- {id:'park',name:'JUMP PARK',tag:'PARK',style:'park',blurb:'Kickers, rails and boxes. Hold your balance on the rails.',len:8000,cruise:150,tuck:210,dens:0.4,grumps:0,jumps:0,song:'dubstep',par:60,aval:0,danger:'LOW',sky:['#140b3a','#ff8a5a']}
-];
-// night versions: the same runs under the lights, with a headlamp, glow sticks and light towers along the edges
-RUNS.slice().forEach(r=>RUNS.push(Object.assign({},r,{id:r.id+'_night',short:r.name,name:r.name+' NIGHT',night:true,par:r.par+4,
-  blurb:'Night session. '+r.blurb+' Light towers line the edges and your headlamp lights the way.',sky:['#05081c','#1c2550']})));
+
+// ---------- the tour: every level here is a stop on The Legend of Jak tour ----------
+// Played from inside the main game, a level only opens once Jak has reached its stop. The main game passes the stops
+// reached so far as ?tour=marshall.snowbowl... and the stop Jak is parked at as ?at=. Played on its own, or from the
+// developer menu, there is no list and every stop is open.
+const TOUR_STATES=["MONTANA", "WYOMING", "COLORADO", "UTAH", "IDAHO", "WASHINGTON", "OREGON", "CALIFORNIA", "THE PACIFIC", "HAWAII", "LOW EARTH ORBIT", "THE MOON", "MARS", "THE ASTEROID BELT", "JUPITER", "SATURN", "URANUS", "NEPTUNE", "PLUTO", "THE RECORD CLOUD", "THE MOTHERSHIP", "NEVADA"];
+const TOUR_STOPS=[
+ ["marshall", "MARSHALL", 0, "disco", "ski", 1, "Missoula's home hill, under the night-skiing lights.", "MARSHALL SUMMIT"],
+ ["missoula", "DOWNTOWN", 0, "garage", "city", 0, "", ""],
+ ["snowbowl", "SNOWBOWL", 0, "electro", "ski", 0, "One big steep bowl above Missoula.", "TOP OF GRIZZLY"],
+ ["lookout", "LOOKOUT", 0, "dubstep", "ski", 0, "Buried in powder right on the Idaho-Montana line.", "LOOKOUT SUMMIT"],
+ ["bridger", "BRIDGER", 0, "techno", "ski", 0, "Deer Park to the Ridge, eight lifts deep.", "THE RIDGE"],
+ ["bozeman", "BOZEMAN", 0, "house", "city", 0, "", ""],
+ ["bigsky", "BIG SKY", 0, "peak", "ski", 0, "Lone Peak, Andesite and Moonlight Basin.", "ANDESITE|LONE PEAK|MOONLIGHT"],
+ ["targhee", "TARGHEE", 1, "liquid", "ski", 0, "Deep powder on the snowy west side of the Tetons.", "FRED'S MOUNTAIN"],
+ ["jackson", "JACKSON HOLE", 1, "peak", "ski", 0, "The Tram, Rendezvous Bowl and Corbet's Couloir.", "RENDEZVOUS"],
+ ["snowking", "SNOW KING", 1, "disco", "ski", 1, "Jackson's steep town hill, lit up at night.", "SNOW KING SUMMIT"],
+ ["steamboat", "STEAMBOAT", 2, "house", "ski", 1, "Champagne Powder in the trees on Mt Werner, under the lights.", "MT WERNER"],
+ ["winterpark", "WINTER PARK", 2, "electro", "ski", 0, "Mary Jane's bumps and Parsenn Bowl.", "PARSENN BOWL"],
+ ["abasin", "A-BASIN", 2, "breaks", "ski", 0, "The Legend: Pallavicini and the East Wall.", "EAST WALL"],
+ ["breck", "BRECK", 2, "trance", "ski", 0, "Peak 6 to Peak 10 and the Imperial Express.", "PEAK 6|PEAK 8|PEAK 10"],
+ ["vail", "VAIL", 2, "dnb", "ski", 0, "Miles of wide-open Back Bowls.", "BACK BOWLS"],
+ ["dunes", "SAND DUNES", 2, "dubstep", "sand", 0, "The tallest dunes in North America, under the Sangre de Cristos.", ""],
+ ["sundance", "SUNDANCE", 3, "garage", "ski", 1, "Night laps below Mt Timpanogos.", "BEARCLAW CABIN"],
+ ["snowbird", "SNOWBIRD", 3, "dnb", "ski", 0, "The Tram to Hidden Peak and Mineral Basin.", "HIDDEN PEAK"],
+ ["alta", "ALTA", 3, "breaks", "ski", 0, "Skiers only: the Baldy Chutes and High Rustler.", "MT BALDY"],
+ ["brighton", "BRIGHTON", 3, "trance", "ski", 1, "Big Cottonwood Canyon under the lights.", "MILLICENT"],
+ ["snowbasin", "SNOWBASIN", 3, "house", "ski", 0, "Mount Ogden and the John Paul downhill.", "ALLEN PEAK"],
+ ["sunvalley", "SUN VALLEY", 4, "house", "ski", 0, "Long, fast groomers off Baldy above Ketchum.", "BALD MOUNTAIN"],
+ ["bogus", "BOGUS", 4, "garage", "ski", 1, "Boise's big night-skiing hill on Shafer Butte.", "SHAFER BUTTE"],
+ ["brundage", "BRUNDAGE", 4, "liquid", "ski", 0, "Deep snow high above McCall and Payette Lake.", "BRUNDAGE SUMMIT"],
+ ["schweitzer", "SCHWEITZER", 4, "trance", "ski", 0, "Two huge bowls above Lake Pend Oreille.", "SKY HOUSE"],
+ ["missionridge", "MISSION RIDGE", 5, "electro", "ski", 0, "The sunny side of the Cascades and Bomber Bowl.", "BOMBER BOWL"],
+ ["stevens", "STEVENS", 5, "peak", "ski", 1, "Seventh Heaven on the Cascade crest, lit at night.", "SEVENTH HEAVEN"],
+ ["baker", "MT BAKER", 5, "dnb", "ski", 0, "World-record snow under Mt Shuksan.", "PAN DOME"],
+ ["crystal", "CRYSTAL", 5, "breaks", "ski", 0, "The gondola next to Mt Rainier and the Southback.", "SUMMIT HOUSE"],
+ ["timberline", "TIMBERLINE", 6, "disco", "ski", 0, "The Palmer Snowfield on the shoulder of Mt Hood.", "PALMER"],
+ ["bachelor", "BACHELOR", 6, "techno", "ski", 0, "Ski off a 9,065-foot volcano in any direction.", "BACHELOR SUMMIT"],
+ ["ashland", "ASHLAND", 6, "garage", "ski", 0, "The Bowl, high in the Siskiyous.", "THE BOWL"],
+ ["shasta", "SHASTA", 7, "trance", "ski", 1, "Night skiing under a 14,000-foot volcano.", "COYOTE BUTTE"],
+ ["palisades", "PALISADES", 7, "peak", "ski", 0, "KT-22, Siberia Bowl and Granite Chief.", "KT-22|HIGH CAMP|GRANITE CHIEF"],
+ ["kirkwood", "KIRKWOOD", 7, "breaks", "ski", 0, "The Wall, Chair 10 and deep Sierra snow.", "THIMBLE PEAK"],
+ ["mammoth", "MAMMOTH", 7, "peak", "ski", 0, "Cornice Bowl, Climax and Dave's Run.", "MAMMOTH SUMMIT"],
+ ["bigbear", "BIG BEAR", 7, "house", "ski", 0, "SoCal sunshine and big terrain parks.", "BEAR PEAK"],
+ ["vegas", "VEGAS", 21, "disco", "city", 0, "Parade night on the Las Vegas Strip.", ""],
+ ["mtrose", "MT ROSE", 21, "electro", "ski", 0, "Tahoe's highest base and the Chutes off Slide Mountain.", "SLIDE MOUNTAIN"],
+ ["dust", "THE DUST", 21, "techno", "playa", 0, "The Party in the Dust on the Black Rock playa.", ""],
+ ["huntington", "HUNTINGTON", 8, "breaks", "surf", 0, "Surf City USA, right by the pier.", ""],
+ ["huntington_night", "HB NIGHT", 8, "trance", "surf", 0, "Red tide: every breaking wave glows blue.", ""],
+ ["catalina", "CATALINA", 8, "disco", "surf", 0, "Open-ocean swell out in the Catalina Channel.", ""],
+ ["catalina_night", "CATALINA NIGHT", 8, "liquid", "surf", 0, "Glowing plankton out in the channel after dark.", ""],
+ ["pacific", "PACIFIC", 8, "liquid", "ocean", 0, "The coral reef on the floor of the Pacific.", ""],
+ ["pacific_night", "PACIFIC NIGHT", 8, "garage", "ocean", 0, "", ""],
+ ["titanic", "TITANIC", 8, "techno", "ocean", 0, "", ""],
+ ["kilauea", "KILAUEA", 9, "techno", "lava", 0, "", ""],
+ ["orbit", "ORBIT", 10, "trance", "space", 0, "", ""],
+ ["moon", "THE MOON", 11, "liquid", "moon", 0, "", ""],
+ ["mars", "MARS", 12, "electro", "mars", 0, "", ""],
+ ["asteroids", "ASTEROIDS", 13, "dnb", "space", 0, "", ""],
+ ["jupiter", "JUPITER", 14, "dubstep", "space", 0, "", ""],
+ ["saturn", "SATURN", 15, "trance", "space", 0, "", ""],
+ ["uranus", "URANUS", 16, "liquid", "moon", 0, "", ""],
+ ["neptune", "NEPTUNE", 17, "electro", "space", 0, "", ""],
+ ["pluto", "PLUTO", 18, "house", "moon", 0, "", ""],
+ ["records", "RECORDS", 19, "disco", "space", 0, "", ""],
+ ["mothership", "MOTHERSHIP", 20, "hardtechno", "mars", 0, "The Alien DJ's mothership, big as a city.", ""]
+].map((a,i)=>({id:a[0],label:a[1],state:TOUR_STATES[a[2]],song:a[3],kind:a[4],night:!!a[5],spot:a[6],peak:a[7],i}));
+const TOUR_BY=Object.fromEntries(TOUR_STOPS.map(s=>[s.id,s]));
+const TOUR=(()=>{const q=new URLSearchParams(location.search),l=q.get('tour');return {open:l==null?null:new Set(l.split('.').filter(Boolean)),at:q.get('at')||''};})();
+function tourOpen(id){return !TOUR.open||TOUR.open.has(id);}
+// how far along the tour a stop is, 0 at the first stop of its kind and 1 at the last (sets the difficulty)
+function tourTier(id,kind){const L=TOUR_STOPS.filter(s=>s.kind===kind),k=L.findIndex(s=>s.id===id);return L.length>1&&k>=0?k/(L.length-1):0;}
+// which level to show first: the first of these that is open, otherwise the furthest stop reached (or the first one, played on its own)
+function tourPick(list,prefer,isOpen){for(const id of prefer){const l=list.find(x=>x.id===id);if(l&&isOpen(l))return l.id;}const o=list.filter(isOpen);return ((TOUR.open?o[o.length-1]:o[0])||list[0]).id;}
+// the level chips, laid out state by state the way the tour runs. Locked levels stay hidden.
+function tourChips(el,list,o){el.innerHTML='';el.classList.add('tourrows');let cur=null,row=null;
+  for(const l of list){if(!o.isOpen(l))continue;const st=o.stateOf(l);if(st!==cur){cur=st;if(st){const h=document.createElement('div');h.className='tst';h.textContent=st;el.appendChild(h);}row=document.createElement('div');row.className='row';el.appendChild(row);}
+    const b=mkBtn('chip'+(l.id===o.sel?' on':'')+(o.nightOf&&o.nightOf(l)?' nt':''),o.labelOf(l),()=>o.pick(l));row.appendChild(b);}}
+// a line under the picker about what opens next on the tour
+function tourNextLine(list,isOpen,what){if(!TOUR.open)return '';const n=list.find(l=>!isOpen(l));return n?` <span class="tnext">More ${what} open as Jak tours. Next: <b>${n.stopLabel||n.name}</b>.</span>`:'';}
+// ---------- the runs: one at every ski area on the tour ----------
+// Each run takes its mountain's name, music and lights, and gets harder the further along the tour it is.
+// A few mountains have a run built around what they are famous for: pillows, chutes, bumps or a park.
+const RUN_TIERS=[
+ {t:0,   tag:'GREEN',       blurb:'Friendly laps. Learn to carve.',                    len:6600, cruise:140,tuck:198,dens:0.7, grumps:0.7, jumps:1.0, par:52,aval:0,   sky:['#140b3a','#5a2a7a']},
+ {t:0.33,tag:'BLUE',        blurb:'Steeper, tighter trees, more Grumps.',              len:8200, cruise:158,tuck:222,dens:1.05,grumps:1.0, jumps:1.15,par:58,aval:0.45,sky:['#1b3a6a','#8ab8e8']},
+ {t:0.66,tag:'BLACK',       blurb:'Fast, packed and full of big air.',                 len:9800, cruise:174,tuck:244,dens:1.3, grumps:1.25,jumps:1.45,par:62,aval:0.7, sky:['#2a1030','#ff8a5a']},
+ {t:1,   tag:'DOUBLE BLACK',blurb:'Huge speed, thick trees and Grumps everywhere.',    len:10800,cruise:184,tuck:256,dens:1.45,grumps:1.4, jumps:1.6, par:66,aval:0.85,sky:['#2a2a4a','#c8d8f0']}];
+const RUN_STYLES={
+ pillows:{runName:'SECRET PILLOWS',tag:'BLACK',style:'pillows',blurb:'A hidden line of cliff drops and pillow stacks. Huck it.',len:8400,cruise:150,tuck:212,dens:0.9,grumps:0.3,jumps:0,par:60,aval:0.3,sky:['#1a2a5a','#9ad0ff']},
+ chutes:{runName:'THE CHUTES',tag:'DOUBLE BLACK',style:'chutes',blurb:'A narrow couloir between rock walls. Stay in the middle.',len:7600,cruise:164,tuck:226,dens:0.6,grumps:0,jumps:0,par:52,aval:0.6,sky:['#2a2a4a','#c8d8f0']},
+ moguls:{runName:'MOGUL LAND',tag:'BLACK',style:'moguls',blurb:'Bumps top to bottom. Ski the troughs, not the tops.',len:6400,cruise:134,tuck:190,dens:0.5,grumps:0.5,jumps:0,par:66,aval:0,sky:['#1b3a6a','#8ab8e8']},
+ park:{runName:'JUMP PARK',tag:'PARK',style:'park',blurb:'Kickers, rails and boxes. Hold your balance on the rails.',len:8000,cruise:150,tuck:210,dens:0.4,grumps:0,jumps:0,par:60,aval:0,sky:['#140b3a','#ff8a5a']}};
+const RUN_STYLE_AT={mtrose:'chutes',targhee:'pillows',baker:'pillows',jackson:'chutes',alta:'chutes',palisades:'chutes',winterpark:'moguls',sunvalley:'moguls',breck:'park',bigbear:'park'};
+function dangerOf(a){return a<=0?'LOW':a<0.4?'MODERATE':a<0.65?'CONSIDERABLE':'HIGH';}
+function tierAt(t){const T=RUN_TIERS;let k=0;while(k<T.length-2&&t>T[k+1].t)k++;const a=T[k],b=T[k+1],u=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))),o={};
+  for(const f of ['len','cruise','tuck','dens','grumps','jumps','par','aval'])o[f]=a[f]+(b[f]-a[f])*u;
+  o.len=Math.round(o.len/100)*100;o.cruise=Math.round(o.cruise);o.tuck=Math.round(o.tuck);o.par=Math.round(o.par);
+  const n=u<0.5?a:b;o.tag=n.tag;o.blurb=n.blurb;o.sky=n.sky;return o;}
+const RUNS=TOUR_STOPS.filter(s=>s.kind==='ski').map(s=>{const st=RUN_STYLE_AT[s.id],base=st?Object.assign({},RUN_STYLES[st]):tierAt(Math.pow(tourTier(s.id,'ski'),0.6));
+  const r=Object.assign(base,{id:s.id,name:s.label,stopLabel:s.label,state:s.state,song:s.song,night:s.night,spot:s.spot});
+  r.danger=dangerOf(r.aval);r.blurb=s.spot+' '+(r.runName?r.runName+': ':'')+r.blurb;
+  if(s.night){r.par+=4;r.sky=['#05081c','#1c2550'];r.blurb+=' Night session: light towers line the edges and your headlamp lights the way.';}
+  return r;});
 const RUN_BY=Object.fromEntries(RUNS.map(r=>[r.id,r]));
 const FAN_COLS=['#ff4fd8','#5fe8ff','#3ad06a','#ffd23f','#ff5c00','#c58cff','#ff6b6b','#1d8fb8'];
 
@@ -927,19 +1017,19 @@ const SKIS=[
  {id:'blades',name:'SNOWBLADES',blurb:'Tiny skis straight out of 1998. Turn on a dime and spin fast. Top speed is a joke.',col:'#ffd23f',spd:0.86,tuck:0.84,turn:1.45,trick:1.2,air:1,len:3,spin:1.35}
 ];
 const SKI_BY=Object.fromEntries(SKIS.map(k=>[k.id,k]));
-let sel={crew:CREW_BY[params.get('crew')]?params.get('crew'):(ls.get('skidown-crew')||'bk'),run:RUN_BY[params.get('run')]?params.get('run'):(ls.get('skidown-run')||'marshall'),
+let sel={crew:CREW_BY[params.get('crew')]?params.get('crew'):(ls.get('skidown-crew')||'bk'),run:tourPick(RUNS,[params.get('run'),TOUR.at,ls.get('skidown-run')],r=>tourOpen(r.id)),
   ski:SKI_BY[ls.get('skidown-ski')]?ls.get('skidown-ski'):'allmtn'};
 function curSki(){return (G&&G.sk)||SKI_BY[sel.ski]||SKIS[0];}
-if(!CREW_BY[sel.crew])sel.crew='bk';if(!RUN_BY[sel.run])sel.run='marshall';
+if(!CREW_BY[sel.crew])sel.crew='bk';if(!RUN_BY[sel.run])sel.run=RUNS[0].id;
 function bestKey(){return sel.run+':'+sel.crew;}
 function bests(){try{return JSON.parse(ls.get('skidown-best')||'{}')||{};}catch(e){return{};}}
 function mkBtn(cls,text,fn){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',fn);return b;}
 function renderMenu(){
   const cr=$('crewRow');cr.innerHTML='';CREW.forEach(c=>{const b=mkBtn('chip'+(c.id===sel.crew?' on':''),c.name,()=>{sel.crew=c.id;ls.set('skidown-crew',c.id);sfx.tick();renderMenu();});cr.appendChild(b);});
-  const rr=$('runRow'),nr=$('nightRow');rr.innerHTML='';nr.innerHTML='';RUNS.forEach(r=>{const b=mkBtn('chip'+(r.id===sel.run?' on':''),r.short||r.name,()=>{sel.run=r.id;ls.set('skidown-run',r.id);sfx.tick();renderMenu();});(r.night?nr:rr).appendChild(b);});
+  tourChips($('runRow'),RUNS,{isOpen:r=>tourOpen(r.id),stateOf:r=>r.state,labelOf:r=>r.name,nightOf:r=>r.night,sel:sel.run,pick:r=>{sel.run=r.id;ls.set('skidown-run',r.id);sfx.tick();renderMenu();}});
   const kr=$('skiRow');kr.innerHTML='';SKIS.forEach(k=>kr.appendChild(mkBtn('chip'+(k.id===sel.ski?' on':''),k.name,()=>{sel.ski=k.id;ls.set('skidown-ski',k.id);sfx.tick();renderMenu();})));
   const run=RUN_BY[sel.run],best=bests()[bestKey()],sk=SKI_BY[sel.ski];
-  $('menuStatus').innerHTML=`<b>${sk.name}</b> ${sk.blurb}<br><b>${run.tag}</b> ${run.blurb} Avalanche danger: <b>${run.danger}</b>.${best?` Best with ${CREW_BY[sel.crew].name}: <b>${best}</b>`:''}${beansLine()}`;
+  $('menuStatus').innerHTML=`<b>${sk.name}</b> ${sk.blurb}<br><b>${run.name}</b> <b>${run.tag}${run.night?' NIGHT':''}</b> ${run.blurb} Avalanche danger: <b>${run.danger}</b>.${tourNextLine(RUNS,r=>tourOpen(r.id),'runs')}${best?` Best with ${CREW_BY[sel.crew].name}: <b>${best}</b>`:''}${beansLine()}`;
   const sr=$('stickRow');sr.querySelectorAll('button').forEach(b=>b.remove());
   if(coarse)['left','center','right'].forEach(s=>sr.appendChild(mkBtn('chip'+(s===STICK?' on':''),s.toUpperCase(),()=>{STICK=s;ls.set('jak-stick',s);document.body.dataset.stick=s;renderMenu();})));
   else sr.hidden=true;
@@ -1263,7 +1353,7 @@ function finishRun(wiped){
     (G.beans?row(`Secret beans (${beansCount()} of 4 games)`,beanPts):'')+
     row(`TOTAL${G.isBest?' NEW BEST':''}`,score,'tot');
   const rb=$('resBtns');rb.innerHTML='';
-  if(EMBED){rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));}
+  if(EMBED){rb.appendChild(mkBtn('start','RUN AGAIN',()=>startRun()));rb.appendChild(mkBtn('start','BACK TO JAK',exitToHost));}
   else{rb.appendChild(mkBtn('start','RUN AGAIN',()=>startRun()));rb.appendChild(mkBtn('start quiet','CHANGE RIDER',toMenu));}
   // the main game listens for this when Ski Down runs inside it
   try{if(typeof SkiDown.onFinish==='function')SkiDown.onFinish(result);}catch(e){}
@@ -1522,7 +1612,7 @@ const SkiDown=window.SkiDown={
   version:'0.1',
   crew:CREW.map(c=>c.id),runs:RUNS.map(r=>r.id),
   start(opts={}){startRun(opts);},
-  _fart:()=>doFart(),_beans:()=>{const o=G.beanObj;if(o&&!o.dead){o.dead=1;gotBeans(o.x,o.y);}},   // {crew:'bk'|'zoo'|'unk'|'ritz', run:'marshall'|'bridger'|'snowbird' or a custom run object, seed, hearts}
+  _fart:()=>doFart(),_beans:()=>{const o=G.beanObj;if(o&&!o.dead){o.dead=1;gotBeans(o.x,o.y);}},   // {crew:'bk'|'zoo'|'unk'|'ritz', run: a tour stop id like 'bigsky', or a custom run object, seed, hearts}
   onFinish:null,                      // called with the result object when a run ends
   onExit:null,                        // called when the player taps BACK TO JAK (embedded mode)
   _state:()=>G,_chute:y=>({c:chuteC(G.cp,y),hw:chuteW(G.cp,y)/2})
